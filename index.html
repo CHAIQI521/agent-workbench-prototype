@@ -33,7 +33,15 @@ let teamOpen=false;
 const teamKey=()=> 'project-team-v1-'+(1911+project*101);
 function teamRoles(){
  const stored=localStorage.getItem(teamKey());
- if(stored!==null)return JSON.parse(stored);
+ if(stored!==null){
+  const roles=JSON.parse(stored);
+  for(const r of roles.filter(r=>r.name==='管理员')){
+   let n='管理员（自定义）',i=2;
+   while(roles.some(x=>x.name===n))n='管理员（自定义 '+(i++)+'）';
+   r.name=n;
+  }
+  return roles;
+ }
  const roles=[{name:'项目运营',phone:'13900000000',agents:availableAgents().slice(0,1).map(a=>a.name)}];
  localStorage.setItem(teamKey(),JSON.stringify(roles));return roles;
 }
@@ -45,7 +53,7 @@ function deleteTeamRole(i){
 const availableAgents=()=>project===0?cfg.agents:[];
 function teamPanel(){
  const roles=teamRoles();
- return `<div class="heading" style="margin:24px 0 16px"><h3>团队角色</h3>${btn('＋ 新增角色','teamEditor()','primary')}</div><table><thead><tr><th>角色名称</th><th>绑定手机号</th><th>绑定智能体</th><th>操作</th></tr></thead><tbody>${roles.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.phone.slice(0,3)+'****'+r.phone.slice(-4))}</td><td>${r.agents.map(n=>`<span class="badge">${esc(n)}</span>`).join(' ')||'待绑定'}</td><td>${btn('编辑',`teamEditor(${i})`,'ghost')} <button class="ghost" style="color:#f07b80" onclick="deleteTeamRole(${i})">删除</button></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;padding:48px;color:var(--muted)">暂无团队角色</td></tr>'}</tbody></table>`;
+ return `<div class="heading" style="margin:24px 0 16px"><h3>团队角色</h3>${btn('＋ 新增角色','teamEditor()','primary')}</div><table><thead><tr><th>角色名称</th><th>绑定手机号</th><th>绑定智能体</th><th>操作</th></tr></thead><tbody><tr><td>管理员</td><td>—</td><td>${availableAgents().map(a=>`<span class="badge">${esc(a.name)}</span>`).join(' ')||'暂无智能体'}</td><td class="small">系统角色</td></tr>${roles.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.phone.slice(0,3)+'****'+r.phone.slice(-4))}</td><td>${r.agents.map(n=>`<span class="badge">${esc(n)}</span>`).join(' ')||'待绑定'}</td><td>${btn('编辑',`teamEditor(${i})`,'ghost')} <button class="ghost" style="color:#f07b80" onclick="deleteTeamRole(${i})">删除</button></td></tr>`).join('')}</tbody></table>`;
 }
 function teamEditor(i=-1){
  const role=teamRoles()[i]||{name:'',phone:'',agents:[]};
@@ -54,6 +62,7 @@ function teamEditor(i=-1){
 async function saveTeamRole(event,i){
  event.preventDefault();
  const form=event.target,roles=teamRoles(),name=$('#roleName').value.trim(),phone=$('#rolePhone').value,pass=$('#rolePass').value;
+ if(name==='管理员'){toast('管理员为系统角色，请使用其他名称');return}
  if(!name||roles.some((r,j)=>j!==i&&(r.name===name||r.phone===phone))){toast('请填写角色名称，并确保角色名和手机号在项目内唯一');return}
  const agents=Array.from(form.querySelectorAll('[name="teamAgent"]:checked'),el=>availableAgents()[Number(el.value)].name);
  const saveButton=form.querySelector('[type="submit"]');saveButton.disabled=true;
@@ -66,17 +75,10 @@ async function saveTeamRole(event,i){
 }
 function projectPage(){return `<div class="heading"><h1>▱ 项目管理</h1>${btn('＋ 新增项目',"toast('请联系项目管理员开通项目')",'primary')}</div><div class="projectLayout"><div><input placeholder="搜索项目名称" oninput="document.querySelectorAll('.project').forEach(e=>e.style.display=e.textContent.includes(this.value)?'':'none')" style="margin-bottom:18px">${projects.map((p,i)=>`<div class="card project ${i===project?'selected':''}" onclick="project=${i};render()"><h3>${p} <span class="small">#${1911+i*101}</span></h3><div class="small">项目ID：${1911+i*101}<br>业务顾问：agent自定义场景</div></div>`).join('')}</div><div class="card detail"><div class="heading"><h2>${projects[project]}</h2><div>${btn('AI编程',"toast('沿用现有 AI 编程入口')",'blue')} ${btn('项目文档',"toast('沿用现有项目文档入口')",'teal')}</div></div><div class="tabs">${['基础属性','规范配置','知识库配置','技能配置','资源配置'].map((x,i)=>btn(x,i?`toast('项目级${x}保持现有逻辑')`:"teamOpen=false;render()",!i&&!teamOpen?'active':'' )).join('')}${btn('智能体团队','teamOpen=true;render()',teamOpen?'active':'')}</div>${teamOpen?teamPanel():`<div class="attributes"><div><label>项目ID</label>${1911+project*101}</div><div><label>项目名称</label>${projects[project]}</div><div><label>关联业务顾问</label>agent自定义场景</div><div><label>创建时间</label>2026/11/19 14:56:35</div><div><label>管理员账号</label>管理员</div><div><label>项目说明</label>agent工作台</div></div><h3 style="margin-top:45px">项目应用明细</h3><table><thead><tr><th>类型 / 应用名称</th><th>发布状态</th><th>操作</th></tr></thead><tbody><tr><td><span class="badge">工作台</span><div style="margin-top:10px">${projects[project]}工作台</div><span class="small"></span></td><td><span class="badge green">已发布</span></td><td>${btn('配置主智能体',project===0?"config()":"toast('当前工作台尚未配置主智能体')",'primary')}<br>${btn('进入工作台',`openWorkbench('${projects[project]}工作台')`,'entryButton')}</td></tr></tbody></table>`}</div></div>`}
 const secs={basic:'基本信息',route:'路由配置',agents:'可用智能体',collab:'协作配置',test:'路由与协作测试'};function configPage(){return `<div class="heading"><div class="row">${btn('返回',"go('agents')",'ghost')}<h1>主智能体配置</h1><span class="badge">智能询报价工作台</span></div><div class="row"><span class="small">${dirty?'有未保存修改':''}</span>${btn('保存配置','save()','primary')}</div></div><div class="config"><nav class="configNav">${Object.entries(secs).map(([k,v])=>btn(v,`section='${k}';render()`,section===k?'active':'')).join('')}</nav><div class="form">${configBody()}</div></div>`}function field(title,key,area=false){return `<label>${title}<span class="required"> *</span></label>${area?`<textarea oninput="val('${key}',this.value)">${esc(cfg[key])}</textarea>`:`<input value="${esc(cfg[key])}" oninput="val('${key}',this.value)">`}`}function roleAgentPanel(){
- const roles=teamRoles();
- const rows=roles.map(role=>{
-   const agents=availableAgents().filter(a=>role.agents.includes(a.name));
-   const heading=`<th scope="rowgroup" rowspan="${Math.max(1,agents.length)}" style="vertical-align:top;width:19%;overflow-wrap:anywhere">${esc(role.name)}</th>`;
-   if(!agents.length)return `<tbody><tr>${heading}<td class="small">暂无绑定智能体</td><td>—</td></tr></tbody>`;
-   return '<tbody>'+agents.map((agent,n)=>{
-     const i=cfg.agents.indexOf(agent);
-     return `<tr>${n===0?heading:''}<td><strong>${esc(agent.name)}</strong><div class="small">${esc(agent.scope)}</div></td><td>${btn('路由说明',`openAgent(${i},'route')`,'ghost')}${btn('业务配置',`openAgent(${i},'basic')`,'ghost')}</td></tr>`;
-   }).join('')+'</tbody>';
- }).join('');
- return `<div class="formPanel"><div class="heading"><h2>可用智能体</h2>${btn('管理智能体团队',"teamOpen=true;go('projects')",'ghost')}</div><p>共 ${roles.length} 个角色</p><table><thead><tr><th>角色</th><th>绑定智能体 / 适用任务</th><th>操作</th></tr></thead>${rows||'<tbody><tr><td colspan="3" style="text-align:center;padding:32px">暂无团队角色</td></tr></tbody>'}</table></div>`;
+ const roles=teamRoles(),all=availableAgents();
+ const bindings=[{name:'管理员',agents:all},...roles.filter(r=>r.name!=='管理员').map(r=>({name:r.name,agents:all.filter(a=>r.agents.includes(a.name))}))];
+ const rows=bindings.map(r=>`<tr><td><strong>${esc(r.name)}</strong></td><td>${r.agents.length}</td><td>${r.agents.map(a=>`<span class="badge" style="margin:2px 4px 2px 0">${esc(a.name)}</span>`).join('')||'<span class="small">暂无绑定智能体</span>'}</td></tr>`).join('');
+ return `<div class="formPanel"><div class="heading"><h2>可用智能体</h2>${btn('管理智能体团队',"teamOpen=true;go('projects')",'ghost')}</div><p>共 ${bindings.length} 个角色</p><table><thead><tr><th>角色</th><th>绑定智能体数量</th><th>绑定智能体名称</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function configBody(){if(section==='basic')return `<div class="formPanel"><h2>基本信息</h2><p>设置工作台统一入口的名称与介绍</p><div class="fields"><label>所属项目 / 工作台</label><input disabled value="智能询报价 / 智能询报价工作台">${field('主智能体名称','name')}${field('招呼语','greeting')}${field('简介','intro',true)}<div class="hint">展示在工作台自动模式的介绍卡片中。</div></div></div>`;if(section==='route')return `<div class="formPanel"><h2>路由配置</h2><p>根据用户需求，选择一个或多个智能体协作执行</p><div class="row spread"><div><h3>启用自动路由</h3><span class="small">开启后，工作台新对话默认进入自动选择模式</span></div>${sw('enabled')}</div><div class="fields">${field('工作台职责说明','scope',true)}<label>主智能体模型 <span class="required">*</span></label><select style="width:100%" onchange="val('model',this.value)"><option>${cfg.model}</option><option>平台默认模型</option></select><div class="hint">负责需求理解、任务拆解、路由与汇总；业务执行沿用子智能体模型。</div><div class="row spread" style="margin-top:30px"><div><h3>允许手动指定智能体</h3><span class="small">在工作台保留具体智能体选择入口</span></div>${sw('manual')}</div></div></div>`;if(section==='agents')return roleAgentPanel();if(section==='collab')return collaborationForm();if(section==='test')return collaborationTest();return ''}
 
