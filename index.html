@@ -31,11 +31,21 @@ const initial={enabled:true,manual:true,name:'询报价助手',greeting:'你好�
 function agentsPage(){return `<div class="heading"><h1>智能体管理</h1>${tab==='business'?btn('＋ 新增智能体','addModal()','primary'):''}</div><div class="tabs">${btn('业务智能体',"switchTab('business')",tab==='business'?'active':'')}${btn('工作台主智能体',"switchTab('masters')",tab==='masters'?'active':'')}</div><div class="filter"><input style="max-width:340px" placeholder="${tab==='masters'?'搜索工作台或主智能体名称':'搜索智能体名称'}" value="${esc(search)}" oninput="search=this.value;filterCards()"><select aria-label="所属项目" onchange="filterProject(this.value)"><option value="">全部项目</option>${projects.map(p=>`<option>${p}</option>`).join('')}</select><span class="small" style="align-self:center">${tab==='masters'?'':''}</span></div><div class="grid ${tab==='business'?'businessGrid':'masterGrid'}" id="cards">${tab==='masters'?masterCards():businessCards()}</div>`}function filterCards(){document.querySelectorAll('[data-search]').forEach(e=>e.style.display=e.dataset.search.includes(search)?'':'none')}function filterProject(v){document.querySelectorAll('[data-project]').forEach(e=>e.style.display=!v||e.dataset.project===v?'':'none')}function masterCards(){return projects.map((p,i)=>`<div class="card" data-search="${p}${i===0?cfg.name:''}" data-project="${p}"><div class="cardTitle"><div class="avatar">${i===0?'询':i===1?'im':'知'}</div><h3>${p}工作台</h3></div><div class="small">所属项目：${p}</div><div class="statusLine"><span>主智能体</span><span>${i===0?esc(cfg.name):'工作台助手'}</span></div><div class="statusLine"><span>自动路由</span><span class="badge ${i===0&&cfg.enabled?'green':'gray'}">${i===0?(cfg.enabled?'已启用':'未启用'):'未配置'}</span></div><div class="statusLine"><span class="small">参与自动路由</span><span>${i===0?cfg.agents.filter(a=>a.on).length:0} 个智能体</span></div><div class="cardFoot">${btn('配置主智能体',i===0?"config()":`toast('当前工作台尚未配置主智能体')`,'primary')}${btn('路由与协作测试',i===0?"config('test')":"toast('请先配置该工作台主智能体')")}${btn('进入工作台',`openWorkbench('${p}工作台')`,'entryButton')}</div></div>`).join('')}function businessCards(){return cfg.agents.map((a,i)=>`<div class="card" data-search="${a.name}" data-project="智能询报价"><div class="cardTitle"><div class="avatar">${a.short}</div><h3>${a.name}</h3></div><p>${esc(a.scope)} ${esc(a.exclude)}</p><span class="badge ${a.on?'green':'gray'}">${a.on?'参与自动路由':'仅手动使用'}</span><div class="cardFoot">${btn('使用',`mode='${i}';go('workbench')`,'blue')}${btn('配置',`openAgent(${i},'basic')`)}<span class="small">来自：智能询报价工作台</span>${btn('···',`more(${i})`,'ghost')}</div></div>`).join('')}
 let teamOpen=false;
 const teamKey=()=> 'project-team-v1-'+(1911+project*101);
-const teamRoles=()=>JSON.parse(localStorage.getItem(teamKey())||'[]');
+function teamRoles(){
+ const stored=localStorage.getItem(teamKey());
+ if(stored!==null)return JSON.parse(stored);
+ const roles=[{name:'项目运营',phone:'13900000000',agents:availableAgents().slice(0,1).map(a=>a.name)}];
+ localStorage.setItem(teamKey(),JSON.stringify(roles));return roles;
+}
+function deleteTeamRole(i){
+ const roles=teamRoles(),role=roles[i];
+ if(!role||!confirm('确定删除角色“'+role.name+'”及其智能体绑定关系吗？'))return;
+ roles.splice(i,1);localStorage.setItem(teamKey(),JSON.stringify(roles));render();toast('角色已删除');
+}
 const availableAgents=()=>project===0?cfg.agents:[];
 function teamPanel(){
  const roles=teamRoles();
- return `<div class="heading" style="margin:24px 0 16px"><h3>团队角色</h3>${btn('＋ 新增角色','teamEditor()','primary')}</div><table><thead><tr><th>角色名称</th><th>绑定手机号</th><th>绑定智能体</th><th>操作</th></tr></thead><tbody>${roles.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.phone.slice(0,3)+'****'+r.phone.slice(-4))}</td><td>${r.agents.map(n=>`<span class="badge">${esc(n)}</span>`).join(' ')||'待绑定'}</td><td>${btn('编辑',`teamEditor(${i})`,'ghost')}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;padding:48px;color:var(--muted)">暂无团队角色</td></tr>'}</tbody></table>`;
+ return `<div class="heading" style="margin:24px 0 16px"><h3>团队角色</h3>${btn('＋ 新增角色','teamEditor()','primary')}</div><table><thead><tr><th>角色名称</th><th>绑定手机号</th><th>绑定智能体</th><th>操作</th></tr></thead><tbody>${roles.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.phone.slice(0,3)+'****'+r.phone.slice(-4))}</td><td>${r.agents.map(n=>`<span class="badge">${esc(n)}</span>`).join(' ')||'待绑定'}</td><td>${btn('编辑',`teamEditor(${i})`,'ghost')} <button class="ghost" style="color:#f07b80" onclick="deleteTeamRole(${i})">删除</button></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;padding:48px;color:var(--muted)">暂无团队角色</td></tr>'}</tbody></table>`;
 }
 function teamEditor(i=-1){
  const role=teamRoles()[i]||{name:'',phone:'',agents:[]};
