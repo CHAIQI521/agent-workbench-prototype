@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>项目管理 · 千匠智元</title>
+<style>
+:root{color-scheme:dark;--bg:#0f0f15;--panel:#17171f;--control:#1b1b26;--drawer:#1f1f2b;--edge:#292934;--text:#e9e9f0;--quiet:#9898af;--primary:#6363f2;--hover:#7777fc;--red:#ff5050}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.57 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,fieldset{margin:0}
+button,input,select{color:inherit;background:none;border:0;padding:0;font:inherit;min-width:0}
+button,label:has(input[type=radio]),input[type=checkbox],select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8888ff;outline-offset:2px}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.icon{width:16px;height:16px}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;display:grid;grid-template-columns:180px minmax(0,1fr);overflow:hidden}
+.sidebar{background:#0c0d1b;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.logo{width:64px;height:64px;margin:4px auto 12px;flex:none;box-shadow:0 0 13px #6263ef99;border-radius:50%}
+.sidebar nav{overflow:auto;scrollbar-width:none;padding:0 4px 14px 18px}
+.sideGroup,.sideItem{width:100%;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#adadb9;font-weight:500}
+.sideItem{height:48px;margin:4px 0;justify-content:flex-start;gap:14px;font-weight:400}
+.sideItem svg{width:15px;height:15px}
+.sideGroup svg{width:13px;height:13px;stroke-width:2.4}
+.sideGroup[aria-expanded=true],.sideItem.active{color:#6969fc}
+.sideGroup[aria-expanded=true] svg{transform:rotate(180deg)}
+.sideItem.active{background:#161733;border-radius:12px;box-shadow:inset 3px 0 #6464f5}
+#fold{margin-top:auto;height:39px;flex:none;color:#aaaabd;border-top:1px solid #22222c}
+#app.folded{grid-template-columns:52px minmax(0,1fr)}
+.folded .logo{width:38px;height:38px;margin-block:15px}
+.folded .sidebar nav{padding:0 3px}
+.folded .sideGroup,.folded .sideItem span{display:none}
+.folded #fold svg{transform:scaleX(-1)}
+main{min-width:0;min-height:0;display:flex;flex-direction:column}
+.openTabs{display:flex;gap:2px;height:32px;white-space:nowrap;overflow:hidden;background:#191923;border-bottom:1px solid #30303b}
+.openTabs span{display:flex;align-items:center;gap:8px;color:#a3a3ae;padding:0 9px;border:1px solid #30303c;border-bottom:0;background:#1e1e29;border-radius:4px 4px 0 0}
+.openTabs span:first-child{color:#7777ff;background:#14141b}
+.openTabs svg{color:#898995;width:13px;height:13px}
+.crumb{background:#16161e;display:flex;align-items:center;gap:8px;height:42px;padding:0 15px;color:#91919e}
+.crumb b{color:#696971;font-weight:400}
+.crumb span{color:#dfdfe6}
+.content{padding:28px 24px 32px;min-height:0;flex:1;display:flex;flex-direction:column}
+.titleRow{display:flex;justify-content:space-between;align-items:center;height:34px;margin-bottom:18px}
+h1{font-weight:600;display:flex;align-items:center;gap:9px;font-size:20px}
+h1 svg{width:21px;height:21px}
+.primary,.secondary{height:38px;min-width:64px;padding:0 15px;border-radius:10px}
+.primary{background:linear-gradient(120deg,#6565f4,#514ce7);color:white;box-shadow:0 4px 11px #5955e94a;font-weight:500}
+.primary:hover{background:#7373fb}
+.secondary{background:#16161d;border:1px solid #2a2a33;box-shadow:0 2px 0 #ffffff0a}
+.secondary:hover{border-color:var(--primary);color:#aaaaff}
+.projects{display:grid;gap:16px;grid-template-columns:minmax(265px,380px) minmax(0,1fr);min-height:0;flex:1}
+.searchPane{min-width:0;min-height:0;display:flex;flex-direction:column}
+.searchBox{height:38px;flex:none;position:relative;margin-bottom:12px}
+.searchBox svg{position:absolute;top:10px;left:11px;color:#70708b}
+.searchBox input{background:#191923;border:1px solid #292936;border-radius:10px;display:block;width:100%;height:100%;padding:0 10px 0 33px}
+input::placeholder{color:#5b5b6a}
+#projectList{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#2d2d3e transparent;padding-right:4px}
+.project{border:1px solid #26262f;flex:none;display:block;background:var(--panel);border-radius:14px;padding:12px;text-align:left;white-space:normal;overflow-wrap:anywhere;width:100%;font-size:12px;color:#81819f}
+.project:hover{background:#1b1b29}
+.project[aria-pressed=true]{background:#1b1b2a;border-color:#6565ec}
+.project strong{font-weight:600;font-size:15px;color:var(--text);margin-right:6px}
+.project p{margin-top:4px;line-height:19px}
+.project b{font-weight:550}
+#projectDetails{min-width:0;border:1px solid #252530;min-height:0;border-radius:20px;background:var(--panel);overflow:auto;padding:12px 8px;scrollbar-width:thin}
+.projectHead{display:flex;align-items:baseline;gap:12px;padding-left:4px;overflow-wrap:anywhere;flex-wrap:wrap}
+.projectHead h2{font-size:18px;line-height:28px;font-weight:600}
+.projectHead span{font-size:13px;color:#81819f}
+.detailTabs{display:flex;gap:32px;white-space:nowrap;border-bottom:1px solid #262631;overflow:auto;scrollbar-width:none;margin-top:4px}
+.detailTabs span{padding:10px 0 11px}
+.detailTabs span:first-child{color:#6868ff;box-shadow:inset 0 -2px #6868ff}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:28px 0;row-gap:16px}
+.facts dt,.notes dt{color:#90909b;margin-bottom:16px}
+.facts dd{padding-right:10px;overflow-wrap:anywhere}
+.notes dd{margin-bottom:46px}
+table{width:100%;border-spacing:0;text-align:left}
+th{padding:9px;color:#9999ad;background:#1a1a2a}
+td{padding:24px 9px;text-align:center;border-bottom:1px solid #252530;color:#87879f}
+#notice{background:#2a2a37;border:1px solid #434357;position:fixed;left:50%;top:42px;transform:translateX(-50%);box-shadow:0 6px 26px #0004;border-radius:8px;padding:9px 18px;max-width:90vw;z-index:5}
+#notice:empty{display:none}
+@media(max-width:1450px){.projects{grid-template-columns:clamp(295px,26vw,380px) minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1030px){#app,#app.folded{grid-template-columns:1fr}.sidebar{display:none}.content{padding:24px 18px}.projects{grid-template-columns:280px minmax(0,1fr)}}
+@media(max-width:750px){#app{overflow:auto}main{display:block}.projects{display:flex;flex-direction:column}.searchPane{max-height:300px}.openTabs{overflow:auto;scrollbar-width:none}.content{padding:18px 12px}.facts{gap:12px;grid-template-columns:1fr 1fr}.facts dt,.notes dt{margin-bottom:6px}.projectHead span{font-size:12px}}
+
+
+#projectDrawer{inset:0 0 0 auto;position:fixed;margin:0;width:min(640px,100vw);max-width:none;height:100vh;height:100dvh;max-height:none;padding:0;border:0;background:var(--drawer);color:var(--text);box-shadow:-8px 0 24px #0002}
+#projectDrawer::backdrop{background:#00000078}
+#projectForm{height:100%;display:flex;flex-direction:column;--pad:24px}
+.drawerTitle{height:51px;flex:none;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--edge);padding:0 var(--pad)}
+.drawerTitle h2{outline:none;font-size:16px;line-height:24px;font-weight:600}
+.iconBtn{width:24px;height:24px;color:#87878f;border-radius:6px}
+.iconBtn:hover,.help:hover{color:#e2e2ee;background:#ffffff0d}
+#closeProject .icon{width:20px;height:20px}
+.drawerContent{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4d4d5a transparent;padding:var(--pad)}
+.field{display:block;min-width:0;border:0;padding:0}
+.field+.field{margin-top:24px}
+.field>legend,.label{display:flex;align-items:center;gap:4px;padding:0;margin-bottom:8px;line-height:22px;min-height:22px}
+.required:before{content:'*';font-family:Arial,sans-serif;color:var(--red);font-size:15px;align-self:center}
+.segments{background:#101017;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;border-radius:10px}
+.segments label{position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+.segments input{position:absolute;opacity:0;width:100%;height:100%;margin:0;inset:0;cursor:pointer;pointer-events:none}
+.segments span{display:flex;align-items:center;justify-content:center;border-radius:6px;text-align:center;height:34px;color:var(--quiet)}
+.segments label:hover span{color:var(--text)}
+.segments input:checked+span{color:var(--text);background:var(--drawer);box-shadow:0 2px 8px #0003}
+.segments input:focus-visible+span{outline:2px solid #8484ff;outline-offset:-2px}
+.fieldInput{width:100%;height:38px;border:1px solid var(--edge);padding:7px 11px;border-radius:10px;background:var(--control);display:block}
+.fieldInput:hover:not([readonly]){border-color:#515166}
+.fieldInput:focus{outline:none;border-color:#6868ff;box-shadow:0 0 0 2px #6262fa24}
+.fieldInput[aria-invalid=true]{border-color:#cb505c}
+.err{font-size:12px;color:#ff767e;margin-top:5px}
+.typeChoices{display:flex;align-items:center;gap:32px;min-height:30px}
+.typeChoices label{display:inline-flex;gap:8px;min-height:30px;align-items:center;white-space:nowrap}
+.typeChoices input{appearance:none;margin:0;display:grid;place-items:center;width:16px;height:16px;flex:none;border:1px solid #565669;border-radius:50%;background:#181822;cursor:pointer}
+.typeChoices input:checked{border-color:#6d6dff;background:#6666f5}
+.typeChoices input:checked:after{content:"";width:7px;height:7px;border-radius:50%;background:white}
+.typeChoices label:hover input{border-color:#8080ff}
+.typeChoices input:focus-visible{outline-offset:3px}
+.help{position:relative;display:flex;color:#87878f;width:16px;height:18px;border-radius:50%;cursor:help}
+.help:focus-visible{outline:1px solid #8484ff}
+.help:before{display:none;position:absolute;bottom:calc(100% + 6px);left:-40px;padding:7px 10px;border-radius:8px;font-size:12px;color:var(--text);content:attr(data-note);background:#060608;box-shadow:0 2px 10px #0005;white-space:normal;width:min(210px,57vw);z-index:2}
+.help:is(:hover,:focus-visible):before{display:block}
+.domainLine{display:flex}
+.domainLine input[type=text]{border-radius:10px 0 0 10px;flex:1;text-overflow:ellipsis}
+.domainLine label{height:38px;padding:0 15px 0 11px;border:1px solid #3b3b46;border-radius:0 10px 10px 0;display:flex;align-items:center;gap:9px;flex:none;font-size:12px;background:#30303c;cursor:pointer}
+#customDomain{margin:0;width:18px;height:18px;appearance:none;display:grid;place-content:center;background:#17171f;border:1px solid #292932;border-radius:5px}
+#customDomain:checked{background:var(--primary)}
+#customDomain:checked:after{content:'';width:4px;height:9px;transform:rotate(45deg) translate(-1px,-1px);border:solid white;border-width:0 2px 2px 0}
+.control{position:relative}
+.control .fieldInput{padding-right:36px}
+.control>.iconBtn,.control>.icon{position:absolute;top:50%;right:7px;transform:translateY(-50%)}
+.control>.icon{right:11px;color:#626270;pointer-events:none}
+#gitRepo{appearance:none;cursor:pointer}
+#gitRepo:invalid{color:#5b5b6a}
+#gitRepo option{color:var(--text);background:#1f1f2b}
+.drawerButtons .secondary{padding-inline:10px;letter-spacing:.18em;text-indent:.18em}
+.drawerButtons{height:59px;padding:10px 16px;border-top:1px solid var(--edge);display:flex;align-items:center;justify-content:flex-end;gap:20px;flex:none}
+@media(max-height:790px){.field+.field{margin-top:20px}.drawerContent{padding-block:20px}}
+@media(max-height:750px){.field+.field{margin-top:16px}.drawerContent{padding-block:16px}}
+@media(max-height:715px){.field+.field{margin-top:12px}.drawerContent{padding-block:12px}.field>legend,.label{margin-bottom:5px}}
+@media(max-width:520px){#projectForm{--pad:16px}.field+.field{margin-top:17px}.segments span{font-size:13px}.typeChoices{gap:20px}.domainLine label{padding:0 9px;gap:5px}.drawerButtons{gap:12px}.typeChoices label{gap:6px}.fieldInput{font-size:14px}.domainLine input[type=text]{font-size:13px}}
+@media(max-width:359px){.segments span{font-size:12px}.typeChoices{gap:14px}}
+</style>
+<style>
+/* Administration navigation */
+@media(min-width:1031px){#app.managing:not(.folded){grid-template-columns:210px minmax(0,1fr)}}
+#app.managing main{display:flex;overflow:hidden}
+.managing .sidebar nav{padding:0 10px 14px}
+.managing .sideItem{margin:4px 0 6px;padding-inline:8px}
+.managing .sideItem.active{background:#18243b;color:#5cacff;box-shadow:none;border-radius:5px}
+.managing .sideGroup[aria-expanded=true]{color:#b9b9c5}
+.managing .sideGroup{height:48px}
+.sidebar button.sideItem:not(.active):hover,.sidebar button.sideGroup:hover{color:white;background:#171827;border-radius:6px}
+#app:not(.folded) #agentPages svg,.folded .inert{display:none}
+#app.folded .sidebar nav{padding-inline:4px}
+#app.folded .sideItem{justify-content:center;padding:0}
+.openTabs{overflow-x:auto;flex:none;gap:1px;scrollbar-width:none}
+.openTabs button{flex:none;color:#a3a3ae;padding:0 12px;border:1px solid #2b2b33;border-bottom:0;background:#202027;border-radius:8px 8px 0 0}
+.openTabs button:hover{color:#d3d3e0;background:#272732}
+.openTabs .active{color:#847eff;background:#16161e}
+.managing .openTabs{height:50px;padding-top:5px;background:#16161e;border-color:#282831}
+.managing .crumb{height:49px;padding-inline:20px;flex:none;color:#99999e}
+.managing .crumb span{color:#d6d6da}
+#adminView{flex:1;overflow:auto;min-height:0;padding:18px;scrollbar-color:#42424f transparent;scrollbar-width:thin;background:#0f1016}
+.adminBody{min-height:100%;padding:20px;background:#0b0b0b;display:flex;flex-direction:column;gap:20px}
+.adminHeading{min-height:65px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#141414;border-bottom:1px solid #292929;flex-wrap:wrap}
+.adminHeading h1{color:#f0f0f2}
+.adminHeading>div,.adminQuery,.filterGroup,.filterLine,.choices,.datePair{display:flex;align-items:center}
+.adminHeading>div{gap:10px}
+.filterPanel{container-type:inline-size;padding:16px 20px;background:#141414;border-radius:9px;border:1px solid #2c2c35}
+.filterLine{gap:18px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#484855 transparent;padding:5px;margin:-5px}
+.filterLine>*{flex:none}
+.filterLine select,.controlBtn,.adminQuery input,.datePair{height:40px;min-width:0;padding:0 12px;background:#1c1c1c;color:#e6e6ed;border:1px solid #404047;border-radius:8px}
+.filterLine select{padding-right:10px;max-width:190px;text-overflow:ellipsis}
+.filterLine #categoryFilter{display:none}
+.filterLine select:hover,.controlBtn:hover,.adminQuery input:hover,.datePair:hover{border-color:#64647d}
+.filterLine :is(select,input):focus,.datePair:focus-within{outline:none;border-color:#7777f1}
+.filterLine input::placeholder{color:#888889}
+.adminQuery{flex:0 1 360px;min-width:214px}
+.adminQuery input{flex:1;border-radius:8px 0 0 8px}
+#adminView .solid{height:40px;border:0;color:#fff;background:#605bd5;padding:0 15px}
+#adminView .solid:hover{background:#706aeb}
+#adminView .adminQuery button{border-radius:0 8px 8px 0;min-width:54px;padding:0 12px}
+#adminView .controlBtn.icon{width:40px;padding:0}
+.datePair{gap:6px;color:#929292;position:relative;padding-inline:11px;border-radius:10px}
+.datePair label{width:106px;position:relative;display:flex;align-items:center}
+.datePair label>span{position:absolute;pointer-events:none;left:0}
+.datePair input{height:36px;width:100%;color:transparent;font-size:13px;outline:0;cursor:pointer}
+.datePair input:focus,.datePair input.hasDate{color:var(--text)}
+.datePair input:focus+span,.datePair input.hasDate+span{display:none}
+.datePair input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;cursor:pointer}
+.datePair label:last-of-type input::-webkit-calendar-picker-indicator{width:calc(100% + 25px)}
+.datePair svg{pointer-events:none}
+.filterGroup{gap:12px;color:#aaaab2}
+.filterGroup>span{white-space:nowrap;line-height:30px}
+.choices{gap:8px}
+.choices button{font-weight:400;height:30px;line-height:22px;font-size:14px;padding:0 16px;color:#c7c7c7;background:#1b1b1b;border:1px solid #343434;border-radius:4px}
+.choices button:hover{color:#69b6ff;border-color:#376d9f}
+.choices button[aria-pressed=true]{background:#111d2c;border-color:#1890ff;color:#fff}
+.choices button:focus-visible{outline:2px solid #5baeff}
+/* Size the controls to the actual panel, including when the sidebar is folded. */
+@container (max-width:1480px){
+ .skills.filterLine{gap:16px}
+ .skills .choices{gap:6px}
+ .skills .filterGroup{gap:10px}
+ .skills .choices button{padding-inline:12px}
+}
+@container (max-width:1320px){
+ .skills.filterLine{gap:13px}
+ .skills .choices button{padding-inline:9px}
+}
+@container (max-width:1220px){
+ .filterLine{gap:14px}
+ .skills .filterGroup:has(.categoryFilter){display:none}
+ .skills #categoryFilter{display:block}
+ .skills .choices button{padding-inline:13px}
+}
+@container (max-width:1060px){
+ .filterLine{gap:12px}
+ .filterGroup{gap:9px}
+ .choices,.skills .choices{gap:6px}
+ .choices button,.skills .choices button{padding-inline:10px}
+ .datePair{gap:4px;padding-inline:9px}
+ .datePair label{width:100px}
+}
+@container (max-width:930px){
+ .filterLine,.skills.filterLine{gap:9px;font-size:13px}
+ .filterGroup,.skills .filterGroup{gap:6px}
+ .choices,.skills .choices{gap:4px}
+ .choices button,.skills .choices button{padding-inline:8px;font-size:13px}
+ .filterLine select,.filterLine .controlBtn,.adminQuery input{padding-inline:8px}
+ .filterLine select{max-width:156px}
+ .datePair{gap:3px;padding-inline:7px}
+ .datePair label{width:92px}
+ .datePair input{font-size:12px}
+ .adminQuery{min-width:198px}
+}
+@container (min-width:700px) and (max-width:815px){
+ .adminQuery{min-width:176px}
+ .filterLine.memory{gap:7px}
+ .memory .filterGroup>span{display:none}
+ .memory .choices button{padding-inline:6px}
+ .memory .datePair svg{display:none}
+}
+
+/* Resource and memory tables */
+#adminView .tableWrap{overflow-x:auto;background:#17171f;border:1px solid #2d2d35;border-radius:9px;scrollbar-width:thin;scrollbar-color:#4a4a57 transparent}
+#adminView table{table-layout:fixed;min-width:1100px}
+#adminView table.tags{min-width:760px}
+#adminView table.docs{min-width:1000px}
+#adminView table.skills{min-width:1110px}
+#adminView th,#adminView td{font-size:14px;padding:12px 14px;text-align:left;color:#e7e7ee;overflow-wrap:anywhere;line-height:1.6;border:0}
+#adminView th{background:#202028;font-weight:600;white-space:nowrap;height:56px}
+#adminView td{border-top:1px solid #292932;height:68px}
+#adminView .identity{background:#1a1a23;border-right:1px solid #292933}
+#adminView tr:hover td:not(.identity),#adminView tr.chosen td{background:#1d2130}
+.memText{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#adminView .ops{display:flex;align-items:center;gap:16px}
+#adminView .ops button,#adminView .link{color:#aa8dfd}
+#adminView .ops .danger,#adminView .danger{color:#ff6368}
+#adminView .ops button:hover,#adminView .link:hover,.batch button:enabled:hover{filter:brightness(1.24);text-decoration:underline}
+#adminView .memory .ops{gap:9px}
+#adminView .memory .ops button{height:35px;color:#e7e7ee;font-size:13px}
+#adminView .memory .ops :is(.viewBtn,.danger){padding:0 8px;border-radius:7px;border:1px solid #304a88;color:#53abff}
+#adminView .memory .ops .danger{color:#ff5558;border-color:#702224}
+#adminView .memory .ops button:hover{background:#ffffff0a;text-decoration:none}
+#adminView .ops .viewTag{width:32px;height:32px;border-radius:6px;color:#69b7ff;border:1px solid #314567}
+#adminView .ops .viewTag:hover{background:#163052}
+#adminView .dim{color:#c2c2cd}
+#adminView .trunc,#adminView .secondary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adminView .secondary{background:none;box-shadow:none;border:0;min-width:0;margin-top:2px;font-size:12px;line-height:18px;color:#9394a4;padding:0;height:auto;border-radius:0}
+#adminView .entity{display:flex;align-items:center;gap:10px}
+#adminView .entity>div{min-width:0}
+#adminView .entity strong{font-weight:450}
+.glyph{display:inline-grid;place-content:center;flex:none;width:32px;height:32px;border-radius:8px;background:var(--wash);color:color-mix(in srgb,var(--tone),white 20%)}
+#adminView .kb .glyph{background:#112037;color:#269bff}
+.tagline{display:flex;gap:6px;flex-wrap:wrap}
+#adminView .chip{display:inline-block;font-size:12px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;padding:1px 7px;color:color-mix(in srgb,var(--tone),white 38%);border-radius:4px;background:var(--wash);border:1px solid color-mix(in srgb,var(--tone) 35%,transparent)}
+#adminView .status{display:inline-flex;gap:6px;align-items:center;border:1px solid #333441;border-radius:6px;padding:4px 9px;color:#9495a5;font-size:12px;white-space:nowrap}
+#adminView .status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#adminView .status.on{color:#babac9}
+#adminView .status.on::before{background:#70d874}
+#adminView .fit{width:46px;padding-inline:14px}
+#adminView input[type=checkbox]{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:#6363ef}
+.pages,.batch,.empty{display:flex;align-items:center;gap:8px}
+.batch{gap:16px;margin-bottom:16px;color:#c3c3cf}
+.batch button{color:#a0a3ff}
+.batch button:disabled,.pages button:disabled{opacity:.4;cursor:default}
+.empty{justify-content:center;min-height:220px;color:#a0a0ae}
+.pages{color:#bdbdcb;justify-content:flex-end;margin-top:18px;font-size:13px}
+.pages span{margin-right:8px}
+.pages button{width:32px;height:32px;border-radius:6px;border:1px solid #343440;background:#191920}
+.pages button.active,.pages button:enabled:hover{color:#9898ff;border-color:#6868ec}
+#overlay .memoryInfo{display:grid;grid-template-columns:auto 1fr;gap:14px 22px;line-height:1.7}
+#overlay .memoryInfo dt{color:#a2a2b4}
+#overlay .memoryInfo dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#overlay .memoryInfo+.field{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+@media(max-width:1540px){
+ #adminView table.memory,#adminView table.kb,#adminView table.skills{min-width:1000px}
+ #adminView th,#adminView td{padding-inline:10px;font-size:13px}
+ #adminView .ops{gap:12px}
+ #adminView .memory .ops{gap:8px}
+ #adminView .memory .ops :is(.viewBtn,.danger){padding-inline:6px}
+}
+@media(max-width:1340px){
+ #adminView{padding:12px}.adminBody{padding:14px;gap:16px}
+ .filterPanel{padding-inline:16px}
+ #adminView .ops{gap:10px}
+ #adminView .memory .ops{gap:7px}
+}
+@media(max-width:750px){
+ #adminView{padding:0}.adminBody{padding:12px;gap:12px}
+ .adminHeading{padding:10px 12px;min-height:54px}
+ .adminHeading h1{font-size:17px}
+ .managing .crumb{height:40px;padding-inline:12px}
+ .filterPanel{padding:14px 12px}
+ #adminView .adminHeading .controlBtn{height:36px;font-size:13px}
+ .adminHeading>div{gap:6px}
+ .pages{justify-content:center}
+}
+
+/* Dialog variables are local. The Markdown renderer also consumes these names. */
+#overlay {
+  --panel:var(--drawer,#1f1f2b);
+  --ink:var(--text,#e9e9f0);
+  --muted:#aaaac1;
+  --blue:#a2a2ff;
+  --green:#62dcb2;
+  --danger:#ff8188;
+  --accent:#6363f228;
+  --soft:#171720;
+  --line:#353544;
+  --input-edge:#424254;
+  --pad:24px;
+  --gap:18px;
+  color-scheme:dark;
+  position:fixed;
+  inset:0;
+  margin:auto;
+  padding:0;
+  width:510px;
+  max-width:calc(100vw - 28px);
+  max-height:92vh;
+  max-height:92dvh;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 22px 65px #0007;
+  background:var(--panel);
+  color:var(--ink);
+  font:inherit;
+}
+#overlay::backdrop {background:#00000082}
+#overlay.medium {width:590px}
+#overlay.wide {width:1030px}
+#overlay #form {
+  display:flex;
+  flex-direction:column;
+  max-height:calc(92vh - 2px);
+  max-height:calc(92dvh - 2px);
+  margin:0;
+}
+#overlay .modalTitle,#overlay .foot {
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px var(--pad);
+}
+#overlay .modalTitle {justify-content:space-between;border-bottom:1px solid var(--line)}
+#overlay .modalTitle h2 {
+  margin:0;
+  font-size:16px;
+  line-height:24px;
+  font-weight:600;
+  min-width:0;
+  max-height:20vh;
+  overflow:auto;
+  overflow-wrap:anywhere;
+}
+#overlay .foot {justify-content:flex-end;border-top:1px solid var(--line);flex-wrap:wrap}
+#overlay #fields {
+  min-height:0;
+  min-width:0;
+  overflow:auto;
+  overflow-wrap:anywhere;
+  padding:var(--pad);
+  overscroll-behavior:contain;
+}
+#overlay :is(#fields,.groupOptions,.sk-scroll,.sk-table,.modalTitle h2) {
+  scrollbar-width:thin;
+  scrollbar-color:#53536b transparent;
+}
+#overlay [hidden] {display:none!important}
+#overlay :is(input,textarea,select,button) {font:inherit;min-width:0;color:inherit}
+#overlay button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:0;
+  background:none;
+  border:0;
+  cursor:pointer;
+}
+#overlay button.icon,#overlay button[data-rm] {
+  width:30px;
+  height:30px;
+  flex:none;
+  border-radius:7px;
+  color:var(--muted);
+}
+#overlay button.icon:hover {background:#ffffff0c;color:var(--ink)}
+#overlay .modalTitle button svg {width:19px;height:19px}
+#overlay .btn {
+  padding:0 16px;
+  height:38px;
+  min-width:68px;
+  border-radius:9px;
+  color:var(--ink);
+  border:1px solid var(--input-edge);
+  background:var(--soft);
+  white-space:nowrap;
+}
+#overlay .btn:hover {border-color:var(--primary);color:var(--blue)}
+#overlay .btn.main {
+  background:linear-gradient(120deg,#6565f4,#514ce7);
+  box-shadow:0 3px 9px #5955e936;
+  border-color:transparent;
+  color:#fff;
+  font-weight:500;
+}
+#overlay .btn.main:hover {background:#7373fb}
+#overlay .btn.destructive {background:#c5374a;border-color:#c5374a;color:#fff}
+#overlay .btn.destructive:hover {background:#de4157}
+#overlay .danger {color:var(--danger)}
+#overlay .btn.danger {border-color:#89424f}
+#overlay .btn.danger:hover,#overlay .tagGroups button.icon:hover,#overlay button[data-rm]:hover {
+  background:#ff555520;
+  color:#ff949a;
+}
+#overlay :is(button,input,select,textarea):disabled {opacity:.5;cursor:not-allowed}
+#overlay :is(button,input,select,textarea,summary):focus-visible {outline:2px solid #9494ff;outline-offset:2px}
+
+/* Shared editor fields. Reset the spacing inherited from the project drawer. */
+#overlay .field {display:block;min-width:0;margin:0;padding:0;border:0}
+#overlay .row {display:flex;align-items:flex-start;gap:16px;min-width:0;margin:0}
+#overlay .row > * {min-width:0;flex:1}
+#overlay .row > :is(.btn,.icon) {flex:none}
+#overlay #fields > :is(.row,.field) + :is(.row,.field) {margin-top:var(--gap)}
+#overlay .field > span,#overlay .label {
+  display:block;
+  margin:0 0 8px;
+  padding:0;
+  font-weight:500;
+  line-height:22px;
+  color:var(--ink);
+}
+#overlay :where(input:not([type=checkbox],[type=radio],[type=file]),select,textarea,#groupChooser summary) {
+  width:100%;
+  height:38px;
+  border-radius:9px;
+  padding:0 11px;
+  border:1px solid var(--input-edge);
+  color:var(--ink);
+  background:var(--control,#1b1b26);
+  text-overflow:ellipsis;
+}
+#overlay :is(input,textarea)::placeholder {color:#9090a9;opacity:1}
+#overlay textarea {
+  display:block;
+  min-height:90px;
+  max-height:45vh;
+  resize:vertical;
+  padding-block:9px;
+  line-height:1.6;
+}
+#overlay select {cursor:pointer;padding-right:6px}
+#overlay option {background:var(--panel);color:var(--ink)}
+#overlay :is(input,select,textarea):hover:enabled,#overlay #groupChooser summary:hover {border-color:#62627b}
+#overlay :is(input:not([type=checkbox],[type=radio]),select,textarea):focus,#overlay #groupChooser[open] summary {
+  outline:none;
+  border-color:#7979fa;
+  box-shadow:0 0 0 2px #6363f228;
+}
+#overlay .percentField {position:relative}
+#overlay .percentField input[type=number] {padding-right:30px}
+#overlay .percentField span {
+  position:absolute;
+  top:50%;
+  right:11px;
+  transform:translateY(-50%);
+  color:var(--muted);
+  pointer-events:none;
+}
+#overlay .hint,#overlay .quiet {font-size:12px;color:var(--muted);line-height:1.65;margin-top:6px}
+#overlay .impactInfo {
+  margin:0 0 var(--gap);
+  padding:10px 12px;
+  background:var(--accent);
+  color:#ccccff;
+  font-size:13px;
+  border-radius:8px;
+}
+#overlay .hint + .impactInfo {margin:12px 0 0}
+#overlay #err {margin:0 var(--pad) 12px;font-size:13px;color:var(--danger);overflow-wrap:anywhere}
+#overlay #err:empty {display:none}
+
+/* Document group picker and file uploads */
+#overlay #groupChooser summary {
+  min-height:38px;
+  height:auto;
+  padding-block:7px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  list-style:none;
+  gap:8px;
+}
+#overlay #groupChooser summary::-webkit-details-marker {display:none}
+#overlay #groupChooser summary svg {color:var(--muted)}
+#overlay #groupChooser[open] summary svg {transform:rotate(180deg)}
+#overlay .groupOptions {
+  margin:5px 0;
+  padding:4px;
+  max-height:160px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  background:var(--soft);
+  border:1px solid var(--input-edge);
+  border-radius:9px;
+}
+#overlay .groupOptions label {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 10px;
+  border-radius:6px;
+  cursor:pointer;
+}
+#overlay .groupOptions input[type=checkbox] {width:16px;height:16px;flex:none;margin:0;accent-color:var(--primary)}
+#overlay .groupOptions label:has(:checked) {background:var(--accent);color:#c3c3ff}
+#overlay .groupOptions label:has(:disabled) {opacity:.6;cursor:not-allowed}
+#overlay .groupOptions label:not(:has(:disabled)):hover {background:#ffffff0e}
+#overlay .groupOptions small {margin-left:auto;flex:none;font-size:12px;color:var(--muted)}
+#overlay .groupLine {display:flex;align-items:center;gap:10px;padding:10px 0;font-size:13px}
+#overlay .groupLine + .groupLine {border-top:1px solid var(--line)}
+#overlay .groupLine > span {flex:1;min-width:0;overflow-wrap:anywhere}
+#overlay .groupLine select {width:56%}
+#overlay .groupLine:last-child {padding-bottom:0}
+#overlay .drop {
+  width:100%;
+  padding:25px 10px;
+  flex-direction:column;
+  color:var(--ink);
+  background:var(--soft);
+  border:1px dashed #626284;
+  border-radius:10px;
+  white-space:normal;
+}
+#overlay .drop svg {color:var(--blue)}
+#overlay .drop .hint {margin:0}
+#overlay .drop:is(.hot,:hover) {background:var(--accent);border-color:var(--blue)}
+#overlay .skillFile {display:flex;align-items:center;gap:12px}
+#overlay .skillFile > button {flex:none}
+#overlay .skillFile .groupLine {padding:0}
+#overlay #picked {min-width:0}
+#overlay .uploaded {color:var(--green);font-size:13px}
+
+/* Tag group editor and detail drawer */
+#overlay.tagEditor .tagGroupHint {margin:6px 0 var(--gap)}
+#overlay.tagGroupEditor .tagAddGroup {display:flex;align-items:center;gap:10px}
+#overlay .tagAddGroup input {flex:1}
+#overlay .tagAddGroup .btn {flex:none}
+#overlay :is(.tagGroups,.tagDocuments) {list-style:none;padding:0;margin:12px 0 0}
+#overlay .tagGroups li {
+  display:grid;
+  align-items:center;
+  grid-template-columns:auto minmax(0,1fr) auto auto;
+  gap:12px;
+  padding:10px 0;
+}
+#overlay :is(.tagGroups,.tagDocuments) li+li {border-top:1px solid var(--line)}
+#overlay :is(.tagGroups small,.tagGroupNumber,.tagDocuments small) {
+  font-size:12px;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+#overlay .tagEmpty {padding:36px 0;text-align:center;color:var(--muted)}
+#overlay.drawer {
+  inset:0 0 0 auto;
+  margin:0;
+  width:min(460px,100vw);
+  height:100vh;
+  height:100dvh;
+  max-height:none;
+  max-width:100vw;
+  border:0;
+  border-radius:0;
+  box-shadow:-12px 0 40px #0004;
+}
+#overlay.drawer #form {height:100%;max-height:100%}
+#overlay.drawer #fields {flex:1}
+#overlay.drawer .foot {justify-content:flex-start;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#overlay .tagBadge {
+  display:inline-flex;
+  gap:7px;
+  align-items:center;
+  max-width:100%;
+  padding:6px 11px;
+  border-radius:7px;
+  background:var(--wash,var(--accent));
+  color:var(--blue);
+  color:color-mix(in srgb,var(--tone,var(--blue)) 55%,white);
+}
+#overlay .tagFacts {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:14px 20px;
+  margin:22px 0;
+  padding-bottom:22px;
+  border-bottom:1px solid var(--line);
+}
+#overlay .tagFacts dt {color:var(--muted)}
+#overlay .tagFacts dd {margin:0;font-variant-numeric:tabular-nums}
+#overlay .tagDocumentsTitle {display:flex;align-items:center;gap:8px;font-size:15px}
+#overlay .tagDocumentsTitle span {color:var(--muted);font-size:13px;font-weight:400}
+#overlay .tagDocuments li {display:flex;align-items:flex-start;gap:12px;padding:13px 0}
+#overlay .tagDocIcon {
+  display:grid;
+  place-items:center;
+  width:33px;
+  height:33px;
+  flex:none;
+  color:var(--blue);
+  background:var(--accent);
+  border-radius:8px;
+  font-weight:600;
+}
+#overlay .tagDocuments li div {min-width:0}
+#overlay .tagDocuments strong {font-weight:500}
+#overlay .tagDocuments small {display:block;margin-top:4px}
+
+/* Skill drawer: preview.js supplies the Markdown typography. */
+#overlay.drawer.skillPreview {width:min(1100px,100vw)}
+#overlay.skillPreview .foot {display:none}
+#overlay.skillPreview .sk-empty {padding:20vh 12px}
+#overlay.skillPreview .sk-label {background:#252534}
+#overlay.skillPreview .sk-filename {flex:none}
+#overlay.skillPreview .sk-scroll {scrollbar-gutter:stable}
+#overlay.skillPreview .sk-pane {min-width:0;min-height:0}
+#overlay.skillPreview .sk-panes {grid-template-columns:repeat(2,minmax(0,1fr))}
+#overlay.skillPreview .sk-page h1 {display:block}
+#overlay.skillPreview .sk-table :is(th,td) {color:var(--ink);text-align:left}
+#overlay.skillPreview .sk-scroll:focus-visible {outline:2px solid var(--blue);outline-offset:-2px}
+@media(min-width:761px) {
+  #overlay.skillPreview .skpreview {height:100%;display:flex;flex-direction:column}
+  #overlay.skillPreview .sk-panes {flex:1;min-height:190px;grid-template-rows:minmax(0,1fr)}
+  #overlay.skillPreview .sk-pane {display:flex;flex-direction:column}
+  #overlay.skillPreview .sk-scroll {height:auto;min-height:0;flex:1}
+}
+@media(max-width:760px) {
+  #overlay.skillPreview .sk-panes {grid-template-columns:minmax(0,1fr)}
+  #overlay.skillPreview .sk-scroll {height:clamp(155px,31dvh,360px)}
+}
+@media(max-width:540px),(max-height:680px) {
+  #overlay {--pad:16px;--gap:15px}
+  #overlay .modalTitle,#overlay .foot {padding-block:10px}
+  #overlay .btn {padding-inline:12px}
+  #overlay .tagGroups li {gap:8px}
+}
+@media(max-width:460px) {
+  #overlay .row {flex-direction:column;gap:var(--gap)}
+  #overlay .row > .field {width:100%;flex:auto;margin:0}
+  #overlay .skillFile {flex-wrap:wrap}
+  #overlay .skillFile:has(#picked:empty) {gap:0}
+  #overlay .groupLine select {width:54%}
+  #overlay .groupOptions label {padding:9px 6px}
+  #overlay .foot {gap:8px}
+}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="m5.5 9 6.5 6 6.5-6"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M3 5h7l2.4 2.5H21V19H3z"/></symbol>
+ <symbol id="opened" viewBox="0 0 24 24"><path d="M1.5 19V4.5h7.8l2.4 2.4H20v3M1.5 19h18.4l2.8-8.7H4.5L1.5 19Z"/></symbol>
+ <symbol id="rule" viewBox="0 0 24 24"><path d="M11 21H4V3h15v8M8 7h7M8 11h3M18 12l4 2v5l-4 3-4-3v-5zM16 17l1.4 1.4 2.8-3"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M4 2h16v20H4zM12 2v8l2.5-2 2.5 2V2"/></symbol>
+ <symbol id="terminal" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM7 9l3 3-3 3M13 15h4"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="foldIcon" viewBox="0 0 24 24"><path d="M3 5h18M3 19h18M11 10h10m-10 4h10M7 9l-4 3 4 3"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.1-1.5 2.3M12 17h.01"/></symbol>
+ <symbol id="hidden" viewBox="0 0 24 24"><path d="M3 21 21 3M8 17.5Q4 15.6 2 12q5-9 14-6M20 8q1 1 2 4-4 8-13 6M9 14a3 3 0 0 1 5-5m1 4a3 3 0 0 1-2 2"/></symbol>
+ <symbol id="visible" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<div id="app">
+<aside class="sidebar">
+ <svg class="logo" aria-label="千匠智元" viewBox="0 0 64 64" style="stroke:none">
+  <defs><linearGradient id="brand" x1="0" x2="1"><stop stop-color="#4f1a9c"/><stop offset=".55" stop-color="#3924a9"/><stop offset="1" stop-color="#126bd8"/></linearGradient></defs>
+  <circle cx="32" cy="32" r="31" fill="white" stroke="#2c3575" stroke-width="2"/>
+  <path d="M11 16c3-5 9-6 14-2M9 20c-2 8 5 13 11 12M42 31h13" fill="none" stroke="#5144bc" stroke-width="1"/>
+  <path d="M28 18c-4-5-8-6-12-4C7 20 14 32 22 27L38 14c5-4 15-1 15 6 0 2-1 4-2 5M35 20l9 10m-20-9 3 3" stroke="url(#brand)" stroke-width="3.6"/>
+  <text x="32" y="45" text-anchor="middle" font-size="12" font-weight="800" fill="url(#brand)">千匠智元</text>
+  <path d="M15 49h34" stroke="#353799" stroke-width=".9"/>
+ </svg>
+ <nav aria-label="后台模块">
+  <button type="button" class="sideGroup" id="toggleDev" aria-expanded="true" aria-controls="dev">开发工具<svg class="icon"><use href="#down"/></svg></button>
+  <div id="dev">
+   <button class="sideItem" data-route="projects" title="项目管理"><svg><use href="#folder"/></svg><span>项目管理</span></button>
+   <div class="sideItem"><svg><use href="#rule"/></svg><span>规范管理</span></div>
+   <div class="sideItem"><svg><use href="#book"/></svg><span>知识库</span></div>
+   <div class="sideItem"><svg><use href="#terminal"/></svg><span>自由编程</span></div>
+  </div>
+  <div id="sections"></div>
+ </nav>
+ <button type="button" id="fold" aria-label="收起导航"><svg class="icon"><use href="#foldIcon"/></svg></button>
+</aside>
+<main>
+ <div class="openTabs" role="navigation" aria-label="管理页面"></div>
+ <div class="crumb">开发工具 <b>/</b> <span>项目管理</span></div>
+ <div class="content">
+  <div class="titleRow"><h1><svg><use href="#opened"/></svg>项目管理</h1><button class="primary" id="newProject" type="button"><svg class="icon"><use href="#plus"/></svg>新建项目</button></div>
+  <div class="projects">
+   <div class="searchPane"><label class="searchBox"><svg class="icon"><use href="#search"/></svg><input type="search" id="searchProject" placeholder="搜索项目名称/编码/ID..." aria-label="搜索项目名称/编码/ID"></label><div id="projectList"></div></div>
+   <section id="projectDetails" aria-label="项目基础属性"></section>
+  </div>
+ </div>
+<section id="adminView" hidden aria-labelledby="adminTitle"></section>
+</main>
+</div>
+<div role="status" id="notice"></div>
+
+<dialog id="overlay">
+ <form id="form" autocomplete="off">
+  <div class="modalTitle"></div>
+  <div id="fields"></div>
+  <div id="err" role="alert"></div>
+  <div class="foot"></div>
+ </form>
+</dialog>
+<dialog id="projectDrawer" aria-labelledby="dialogHeading">
+ <form id="projectForm" autocomplete="off" novalidate>
+  <header class="drawerTitle">
+   <button id="closeProject" class="iconBtn" type="button" aria-label="关闭"><svg class="icon"><use href="#cross"/></svg></button>
+   <h2 id="dialogHeading" tabindex="-1">新建项目</h2>
+  </header>
+  <div class="drawerContent">
+   <fieldset class="field" id="creationMode">
+    <legend>创建模式</legend>
+    <div class="segments">
+     <label><input type="radio" name="mode" value="顾问模式"><span>顾问模式</span></label>
+     <label><input type="radio" name="mode" value="非顾问模式" checked><span>非顾问模式</span></label>
+     <label><input type="radio" name="mode" value="自由编程模式"><span>自由编程模式</span></label>
+    </div>
+   </fieldset>
+   <div class="field">
+    <label class="label required" for="projectName">项目名称</label>
+    <input class="fieldInput" type="text" id="projectName" placeholder="请输入项目名称" required>
+   </div>
+   <fieldset class="field" id="workbenchType">
+    <legend>工作台属性</legend>
+    <div class="typeChoices">
+     <label><input type="radio" name="workbenchType" value="通用工作台" checked>通用工作台</label>
+     <label><input type="radio" name="workbenchType" value="专业工作台">专业工作台</label>
+    </div>
+   </fieldset>
+   <div class="field">
+    <div class="label required"><label for="projectDomain">域名</label><span class="help" tabindex="0" data-note="默认自动生成域名。勾选「自定义」可修改域名。" aria-label="域名说明"><svg class="icon"><use href="#help"/></svg></span></div>
+    <div class="domainLine">
+     <input type="text" class="fieldInput" id="projectDomain" readonly required placeholder="请输入域名" spellcheck="false">
+     <label><input type="checkbox" id="customDomain">自定义</label>
+    </div>
+   </div>
+   <div class="field">
+    <label class="label required" for="adminPhone">管理员手机号码</label>
+    <input class="fieldInput" type="tel" id="adminPhone" inputmode="tel" placeholder="请输入管理员手机号码" required autocomplete="off">
+   </div>
+   <div class="field">
+    <label class="label required" for="adminPassword">密码</label>
+    <div class="control">
+     <input class="fieldInput" type="password" id="adminPassword" autocomplete="new-password" placeholder="请输入密码" required>
+     <button id="togglePassword" type="button" class="iconBtn" aria-label="显示密码"><svg class="icon"><use href="#hidden"/></svg></button>
+    </div>
+   </div>
+   <div class="field">
+    <div class="label required"><label for="gitRepo">Git 仓库</label><span class="help" tabindex="0" data-note="选择项目使用的 Git 仓库。原型中仅提供示例仓库。" aria-label="Git 仓库说明"><svg class="icon"><use href="#help"/></svg></span></div>
+    <div class="control">
+     <select class="fieldInput" id="gitRepo" required>
+      <option value="" disabled selected>选择 Git 仓库（必选）</option>
+      <option value="workbench-demo">workbench-demo</option>
+      <option value="agent-demo">agent-demo</option>
+     </select><svg class="icon"><use href="#down"/></svg>
+    </div>
+   </div>
+  </div>
+  <footer class="drawerButtons">
+   <button type="button" class="secondary" id="cancelProject">取消</button>
+   <button type="submit" class="primary">提交保存</button>
+  </footer>
+ </form>
+</dialog>
+<script>
+'use strict';
+function projectAdmin(){
+ const $=id=>document.getElementById(id)
+ const form=$('projectForm'),drawer=$('projectDrawer')
+ const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`
+ const escapeText=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
+ const entries=[
+  ['询报价工作台',90001,'demo0000000000000000000000000001','专业工作台','agent工作台'],
+  ['技能编辑示例',90002,'demo0000000000000000000000000002','通用工作台'],
+  ['消息渠道示例',90003,'demo0000000000000000000000000003','通用工作台'],
+  ['门店运营示例',90004,'demo0000000000000000000000000004','专业工作台'],
+  ['采购协作示例',90005,'demo0000000000000000000000000005','专业工作台']
+ ].map(([name,id,code,workbenchType,note],i)=>({
+   id,name,code,workbenchType,note,mode:'非顾问模式',phone:'138****0001',
+   created:`2026/12/${15-i} 16:56:34`,consultant:i===3?'零售云-S2B全渠道商城':'agent自定义场景'
+ }))
+ let active=entries[0],nextId=90006,autoDomain='',noticeTimer
+ $('toggleDev').onclick=()=>{
+  $('dev').hidden=!$('dev').hidden
+  $('toggleDev').setAttribute('aria-expanded',String(!$('dev').hidden))
+ }
+ $('fold').onclick=()=>{
+  const folded=$('app').classList.toggle('folded')
+  $('fold').setAttribute('aria-label',folded?'展开导航':'收起导航')
+ }
+ function renderProjects(){
+  const query=$('searchProject').value.trim().toLowerCase()
+  const list=entries.filter(p=>[p.name,'#'+p.id,p.code].some(value=>value.toLowerCase().includes(query)))
+  if(!list.includes(active))active=list[0]
+  $('projectList').innerHTML=list.map(p=>`<button type="button" class="project" aria-pressed="${active===p}" data-project="${p.id}">
+    <strong>${escapeText(p.name)}</strong><span>#${p.id}</span>
+    <p><b>项目ID:</b> ${p.id}</p>
+    <p><b>唯一编码:</b> ${p.code}</p>
+    <p><b>业务顾问:</b> ${p.consultant}</p>
+   </button>`).join('')
+  if(!active){$('projectDetails').textContent='未找到匹配的项目';return}
+  const p=active
+  const details=[
+   ['项目ID',p.id],['项目名称',p.name],['工作台属性',p.workbenchType],
+   ['创建时间',p.created],['管理员手机号码',p.phone],['创建模式',p.mode]
+  ]
+  if(p.domain)details.push(['域名',p.domain],['Git 仓库',p.repo])
+  $('projectDetails').innerHTML=`<div class="projectHead"><h2>${escapeText(p.name)}</h2><span>#${p.id} (${p.code})</span></div>
+    <div class="detailTabs">${['基础属性','规范配置','知识库配置','技能配置','资源配置'].map(s=>`<span>${s}</span>`).join('')}</div>
+    <dl class="facts">${details.map(([label,value])=>`<div><dt>${label}：</dt><dd>${escapeText(value)}</dd></div>`).join('')}</dl>
+    <dl class="notes"><dt>项目备注/说明：</dt><dd>${escapeText(p.note||'—')}</dd><dt>项目应用明细：</dt></dl>
+    <table><thead><tr><th>类型</th><th>应用名称</th><th>说明</th></tr></thead><tbody><tr><td colspan="3">暂无数据</td></tr></tbody></table>`
+  $('projectDetails').scrollTop=0
+ }
+ $('projectList').onclick=e=>{
+  const item=e.target.closest('[data-project]')
+  if(item){active=entries.find(p=>p.id===Number(item.dataset.project));renderProjects()}
+ }
+ $('searchProject').oninput=renderProjects
+ function showPassword(show){
+  $('adminPassword').type=show?'text':'password'
+  $('togglePassword').setAttribute('aria-label',show?'隐藏密码':'显示密码')
+  $('togglePassword').innerHTML=icon(show?'visible':'hidden')
+ }
+ $('togglePassword').onclick=()=>showPassword($('adminPassword').type==='password')
+ $('customDomain').onchange=()=>{
+  const field=$('projectDomain')
+  field.readOnly=!$('customDomain').checked
+  if(field.readOnly)field.value=autoDomain
+  else{field.focus();field.select()}
+  clearError(field)
+ }
+ function clearError(field){
+  const tip=$(field.id+'Error')
+  if(tip)tip.remove()
+  field.removeAttribute('aria-invalid')
+  field.removeAttribute('aria-describedby')
+ }
+ function resetForm(){
+  form.reset()
+  showPassword(false)
+  $('projectDomain').readOnly=true
+  form.querySelectorAll('[aria-invalid]').forEach(clearError)
+ }
+ function openProject(){
+  if(drawer.open)return
+  $('notice').textContent=''
+  resetForm()
+  autoDomain='agent'+Date.now()+String(Math.floor(Math.random()*1000000)).padStart(6,'0')+'.example.com'
+  $('projectDomain').value=autoDomain
+  drawer.showModal()
+  $('dialogHeading').focus({preventScroll:true})
+  form.querySelector('.drawerContent').scrollTop=0
+ }
+ function closeProject(){
+  drawer.close()
+  resetForm()
+ }
+ $('newProject').onclick=openProject
+ $('cancelProject').onclick=$('closeProject').onclick=closeProject
+ drawer.oncancel=e=>{e.preventDefault();closeProject()}
+ drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)closeProject()}
+ form.oninput=e=>{if(e.target.matches('.fieldInput'))clearError(e.target)}
+ form.onsubmit=e=>{
+  e.preventDefault()
+  let invalid=null
+  for(const field of form.querySelectorAll('.fieldInput[required]')){
+   clearError(field)
+   if(field.value.trim())continue
+   const msg=document.createElement('p')
+   msg.id=field.id+'Error'
+   msg.className='err'
+   msg.textContent=field.id==='gitRepo'?'请选择 Git 仓库':field.placeholder
+   field.closest('.field').append(msg)
+   field.setAttribute('aria-invalid','true')
+   field.setAttribute('aria-describedby',msg.id)
+   if(!invalid)invalid=field
+  }
+  if(invalid){invalid.focus();invalid.scrollIntoView({block:'center'});return}
+  const phone=$('adminPhone').value.trim()
+  active={
+    id:nextId++,name:$('projectName').value.trim(),workbenchType:form.elements.workbenchType.value,
+    mode:form.elements.mode.value,domain:$('projectDomain').value.trim(),repo:$('gitRepo').value,
+    created:new Date().toLocaleString('zh-CN',{hour12:false}),code:'demo'+Date.now().toString(16),
+    phone:phone.length>=10?phone.slice(0,3)+'****'+phone.slice(-4):'****',consultant:'agent自定义场景'
+  }
+  entries.unshift(active)
+  closeProject()
+  $('searchProject').value=''
+  renderProjects()
+  $('projectList').scrollTop=0
+  if(innerWidth<=750)$('projectDetails').scrollIntoView({block:'start'})
+  $('notice').textContent='已在本地创建演示项目'
+  clearTimeout(noticeTimer)
+  noticeTimer=setTimeout(()=>{$('notice').textContent=''},2300)
+ }
+ renderProjects()
+}
+projectAdmin()
+
+;(()=>{
+
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={
+ eye:'M2 12Q6 4.5 12 4.5T22 12Q18 19.5 12 19.5T2 12Z M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+ book:'M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z M12 6v14',
+ books:'M3 4h4v16H3z M10 4v16 M13.5 5l4-1 4 15-4 1z',
+ library:'M3 3h5v18H3z M3 7h5 M11 3v18 M14 4l4-1 4 17-4 1z M15 8l4-1',
+ file:'M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6',folder:'M2.5 5h7l2 2.5h10V20h-19z',
+ plus:'M12 5v14M5 12h14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',
+ close:'M5 5l14 14M19 5 5 19',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 3',
+ history:'M21 8a9.5 9.5 0 1 0 .3 7M21 3v5h-5 M12 7v5l4 3',plug:'M13 4l7 7 M14 5l2-2a4 4 0 0 1 5 5l-2 2 M19 4l3-3 M4 13l7 7 M5 14l-2 2a4 4 0 0 0 5 5l2-2 M5 19l-3 3 M6 14l3-3M10 18l3-3',
+ settings:'M10 2h4l.7 2.8 2.4 1.4 2.8-.8 2 3.4-2 2V13l2 2-2 3.6-2.8-.8-2.4 1.4L14 22h-4l-.7-2.8-2.4-1.4-2.8.8-2-3.6 2-2v-2.2l-2-2 2-3.4 2.8.8 2.4-1.4z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ collapse:'M2 4h20M2 20h20M10 9h12M10 15h12M6 9l-4 3 4 3',expand:'M2 4h20M2 20h20M10 9h12M10 15h12M2 9l4 3-4 3',
+ down:'M7 10l5 5 5-5',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',bot:'M4 4h16v14H4zM8 9h1M15 9h1M9 14h6M4 22h16',
+ nav:'M2 5h20v15H2z M7 3v4M12 3v4M17 3v4M6 11h3M6 15h3M13 13l2 2 4-4',msg:'M3.5 17A10 10 0 1 1 7 21l-5 1z M7 12h.2M12 12h.2M17 12h.2',
+ person:'M17.5 8a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0M2 22a10 8 0 0 1 20 0',
+ logout:'M17.5 5a9.5 9.5 0 1 0 0 14M12 12h10l-3-3M22 12l-3 3',
+ qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM6 6.5h1M17 6.5h1M6 17.5h1M14 14h3v3h4M21 14h.1M14 18v3M18 21h3',
+ moon:'M20 15A9 9 0 0 1 9 3a9.1 9.1 0 1 0 11 12Z',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2 M12 20v2 M2 12h2M20 12h2M5 5l1 1 M18 18l1 1M5 19l1-1M18 6l1-1',
+ trash:'M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3M10 10v7M14 10v7',refresh:'M21 10a9 9 0 1 0-1 7M21 4v6h-6',
+ upload:'M3 15v6h18v-6M12 16V3M6 9l6-6 6 6',tag:'M3 3h9l10 10-9 9L3 12z M9 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ skill:'M11 3l2.5 6.5L20 12l-6.5 2.5L11 21l-2.5-6.5L2 12l6.5-2.5zM19 2v5M16.5 4.5h5',
+ group:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'
+}
+function icon(n,s=17){return `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`}
+const brand=`<svg width="24" height="19" viewBox="0 0 29 19" fill="none" aria-hidden="true"><path fill="#419aff" d="M1 14 6 5a4 4 0 0 1 5-1l3 2-3 5-2-1-3 5z"/><path fill="#2790ff" d="m8 14 5-7 5 3 4-4 4 2-6 7-4 .5-4-2-2 2z"/><path fill="#8bc9ff" d="m12 3 3-1 6 3-3 3zM23 2h4v3h-4z"/></svg>`;
+const colors=['#2388ed','#7965e7','#11a495','#e28a28','#4980d7','#d66387'];
+const tone=n=>`--tone:${colors[n%6]};--wash:${colors[n%6]}16`;
+let uid=500;const newId=()=>++uid;
+const now=()=>{const d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,19).replace('T',' ')};
+const stamp=i=>`2026-12-${String(22-i%15).padStart(2,'0')} ${String(8+(i+5)%10).padStart(2,'0')}:${String((27+i*7)%60).padStart(2,'0')}:00`;
+const strategies=['TOKEN','RECURSIVE','SENTENCE','SEMANTIC'];
+const cats=['电商','运营','数据','营销','系统','供应链','风控'];
+let kb=[
+['商品选品与定价','选品标准、成本核算与定价规则','TOKEN',1500,10],
+['供应商准入规范','资质清单与供应商准入审核标准','SEMANTIC',512,10],
+['智能询报价操作手册','询价、报价与比价流程说明','RECURSIVE',1000,15],
+['钢材品类与规格','钢材品种、规格及牌号对照','TOKEN',1200,10],
+['采购合同审核要点','合同条款、风险分级与审核示例','SENTENCE',800,12],
+['订单履约指南','交货、验收及异常订单处理流程','TOKEN',1500,10],
+['仓储与物流规范','出入库、运费计算及配送标准','RECURSIVE',1024,15],
+['客户服务常见问题','售前咨询与售后服务知识问答','SEMANTIC',512,10],
+['历史报价规则','供内部查阅的历史折扣标准','TOKEN',1600,20]
+].map(([name,desc,strategy,size,overlap],i)=>({id:i+1,name,desc,strategy,size,overlap,on:![5,8].includes(i),time:stamp(i)}))
+let groups=['文档分类','文档版本','适用区域'].map((name,i)=>({id:i+1,name}))
+let tags=[['业务规则',1,'业务流程和审核要求'],['操作手册',1,'系统操作说明'],['产品资料',1,'产品技术信息'],['正式版',2,'线上使用的版本'],['试行版',2,'内部验证版本'],['华东',3,''],['华北',3,''],['常见问题',1,''],['存档版',2,'仅供查阅']].map(([name,group,desc],i)=>({id:i+1,name,group,desc,time:stamp(i)}))
+let docs=[
+['工业品选品标准.pdf',1,[1,4]],['商品定价与毛利测算.xlsx',1,[1,5,6]],['华东地区供应商准入清单.xlsx',2,[1,4,6]],['询报价工作台使用说明.pdf',3,[2,4]],['常用钢材牌号对照表.xlsx',4,[3,4]],['合同风险条款示例.docx',5,[1,5]],['订单履约操作流程.pdf',6,[2,5]],['采购询价常见问题.docx',3,[8,4]],['仓储收货标准.pdf',7,[1,4]],['华北运费标准.xlsx',7,[1,7]],['客户服务问题汇编.docx',8,[8]],['报价折扣方案（旧版）.xlsx',9,[9]],['选品评审操作指引.md',1,[2]],['供应商资质审核指南.pdf',2,[2]],['成本核算口径.docx',1,[]]
+].map(([name,k,tags],i)=>({id:i+1,name,k,tags,time:stamp(i),on:![1,6,11].includes(i)}))
+let skills=[
+['选品定价','PRICING','电商','根据商品成本、目标毛利率和参考售价给出定价建议。'],
+['采购寻源','SOURCING','供应链','汇总供应商报价、可供数量与交期，输出采购建议。'],
+['订单风险审核','ORDER_REVIEW','风控','检查订单金额、付款条件和交付日期。'],
+['需求预测','FORECAST','数据','基于历史销量估算下一季度的商品需求。'],
+['库存补货','REPLENISH','运营','结合可用库存和安全库存生成补货清单。'],
+['营销活动分析','CAMPAIGN','营销','对比活动前后的销量和转化率。'],
+['导入数据校验','VALIDATE','系统','核对导入数据的字段、格式与完整性。'],
+['采购合同审查','CONTRACT','风控','检查采购合同的关键条款和风险。'],
+['报价比选','QUOTING','供应链','比较不同供应商的含税单价与交期。']
+].map(([name,code,category,desc],i)=>({id:i+1,name,code,category,desc,on:i!==3&&i!==7,time:stamp(i),version:['v1.2.0','v1.0.0','v2.1.0'][i%3],filename:name+([1,4].includes(i)?'.zip':'.md'),source:`# ${name}\n\n${desc}\n\n## 处理步骤\n\n1. 核对输入资料和业务范围。\n2. 列出缺失项，必要时请用户补充。\n3. 生成${name}建议并说明依据。\n\n## 输出要求\n\n${!i?'| 字段 | 说明 |\n|---|---|\n| 商品 | 商品名称与规格 |\n| 建议售价 | 成本 ÷（1 − 目标毛利率） |\n| 参考售价 | 同类商品近期成交价 |':'- 汇总核心指标\n- 说明异常原因\n- 列出待确认事项'}\n\n> 结果供业务人员复核。`}))
+const byId=(arr,id)=>arr.find(o=>o.id===+id);
+const label=(list,id)=>esc(byId(list,id)?.name??'—')
+const myData=()=>({kb,docs,tags,skills,memory})[tabKey]
+function button(title,a,cl='',ico='',id=''){return `<button type="button" class="${cl}" data-act="${a}" data-id="${id}">${ico?icon(ico,16):''}${title}</button>`}
+const ib=(ico,title,a,cl='',id='')=>`<button type="button" class="icon ${cl}" title="${title}" aria-label="${title}" data-act="${a}" data-id="${id}">${icon(ico)}</button>`
+function opts(list,val,all){return (all?`<option value="">${all}</option>`:'')+list.map(x=>{let [value,t]=typeof x==='string'?[x,x]:[x.id,x.name];return `<option value="${esc(value)}"${String(value)===String(val)?' selected':''}>${esc(t)}</option>`}).join('')}
+
+const addLabel={kb:'新增知识库',docs:'新增文档',tags:'新建标签',skills:'新增技能'}
+const placeholder={kb:'搜索知识库名称',docs:'搜索文件名称',tags:'搜索标签名称',skills:'搜索技能名称...'}
+const headings={kb:['名称','描述','策略','分片大小','分段重叠度','更新时间','状态','操作'],docs:['名称','知识库','版本标签','更新时间','状态','操作'],tags:['标签名称','分组','关联文档数','更新时间','操作'],skills:['技能编码','技能名称','版本','分类','描述','更新时间','状态','操作']}
+function uncheck(){checked.clear()}
+
+const stateCell=x=>`<span class="status ${x.on?'on':''}">${x.on?'生效':'失效'}</span>`
+const chip=(s,n)=>`<span class="chip" style="${tone(n)}">${esc(s)}</span>`
+const relation=t=>docs.filter(d=>d.tags.includes(t.id))
+function entity(x,ico,sub='',idx=x.id-1){return `<div class="entity"><span class="glyph" style="${tone(idx)}">${icon(ico,19)}</span><div><strong class="trunc" title="${esc(x.name)}">${esc(x.name)}</strong>${sub?`<span class="secondary" title="${esc(sub)}">${esc(sub)}</span>`:''}</div></div>`}
+function textCell(s,cl=''){return `<span class="trunc ${cl}" title="${esc(s)}">${esc(s)||'—'}</span>`}
+function tableRow(x){
+ const a=(t,act,cl='')=>button(t,act,cl,'',x.id)
+ const del=a('删除','del','danger'),edit=a('编辑','edit'),time=`<span class="dim num" title="${x.time}">${x.time}</span>`
+ const toggle=a(tabKey==='skills'?(x.on?'失效':'生效'):(x.on?'停用':'启用'),'toggle')
+ let cols;
+ if(tabKey==='kb')cols=[entity(x,'book'),textCell(x.desc),esc(x.strategy)||'—',esc(x.size)||'—',x.overlap!==''?esc(x.overlap):'—',time,stateCell(x),edit+del]
+ if(tabKey==='docs')cols=[entity(x,'file','',/\.pdf$/i.test(x.name)?5:/\.xlsx$/i.test(x.name)?2:0),`<span class="trunc" title="${label(kb,x.k)}">${label(kb,x.k)}</span>`,`<div class="tagline">${x.tags.map(id=>byId(tags,id)).filter(Boolean).map(t=>chip(t.name,t.group-1)).join('')||'-'}</div>`,time,stateCell(x),toggle+del+a('打标签','label')]
+ if(tabKey==='tags'){const count=relation(x).length;cols=[entity(x,'tag',x.desc,x.group-1),label(groups,x.group),count?a(count+' 篇','detail','link'):'0 篇',time,ib('eye','查看','detail','viewTag',x.id)]}
+ if(tabKey==='skills')cols=[textCell(x.code),textCell(x.name,'itemName'),esc(x.version)||'—',chip(x.category,cats.indexOf(x.category)),`<span class="trunc dim" title="${esc(x.desc)}">${esc(x.desc)||'—'}</span>`,time,stateCell(x),a('查看','preview')+toggle+edit+del]
+ const on=checked.has(x.id);
+ return `<tr data-id="${x.id}" data-origin="${x.origin}"${on?' class="chosen"':''}>${batch?`<td class="fit"><input type="checkbox" data-check="${x.id}" aria-label="选择${esc(x.name)}" ${on?'checked':''}></td>`:''}${cols.map((v,i)=>`<td data-col="${headings[tabKey][i]}"${!i?' class="widest"':''}>${i===cols.length-1?`<div class="ops">${v}</div>`:v}</td>`).join('')}</tr>`
+}
+
+
+const dialog=$('#overlay'),form=$('#form')
+function dismiss(){dialog.close();form.onsubmit=null;$('#fields').innerHTML=''}
+function error(msg){$('#err').textContent=msg;return false}
+function modal(title,content,save,label='保存',size='',destructive=false,cancelLabel='取消'){
+ dialog.className=size;dialog.setAttribute('aria-label',title)
+ $('.modalTitle').innerHTML=`<h2>${esc(title)}</h2>${ib('close','关闭弹窗','dismiss')}`
+ $('#fields').innerHTML=content;error('');
+ $('.foot').innerHTML=`${button(save?cancelLabel:label,'dismiss','btn')}${save?`<button type="submit" class="btn ${destructive?'destructive':'main'}">${label}</button>`:''}`
+ form.onsubmit=async e=>{
+ e.preventDefault();if(!save||form.querySelector('[type=submit]').disabled)return
+ error('');const data=Object.fromEntries(new FormData(form));
+ for(const el of form.querySelectorAll('[required]:enabled'))if(el.value.trim()===''){el.focus();return error('请填写必填项')}
+ for(const k of Object.keys(data))if(typeof data[k]==='string')data[k]=data[k].trim()
+ const submit=form.querySelector('[type=submit]');submit.disabled=true
+ try{const r=await save(data);if(r!==false){dismiss();uncheck();page();toast(r||'已保存')}}
+ catch(err){error('操作未完成，请检查内容后重试。')}
+ finally{submit.disabled=false}
+ }
+ if(!dialog.open)dialog.showModal()
+ $('#fields').scrollTop=0
+ const focus=$('#fields input:not([type=file]):not([type=checkbox])');if(focus)focus.focus()
+}
+const req='<b class="danger"> *</b>'
+function field(title,body,must=false){return `<label class="field"><span>${title}${must?req:''}</span>${body}</label>`}
+function input(t,k,v='',ph='',required=false,attrs=''){return field(t,`<input name="${k}" value="${esc(v)}" placeholder="${esc(ph)}" ${required?'required':''} ${attrs}>`,required)}
+function multi(t,v,ph,n=0){return field(t,`<textarea name="desc" placeholder="${ph}" ${n?'maxlength="'+n+'"':''}>${esc(v)}</textarea>`)}
+function selectField(t,k,arr,val,ph='',must=false){return field(t,`<select name="${k}" ${must?'required':''}>${opts(arr,val,ph)}</select>`,must)}
+function saveItem(x,data){
+ const values={...data,time:now()}
+ if(x)Object.assign(x,values)
+ else{
+  myData().unshift({...values,id:newId(),origin:'平台',on:false});filters[tabKey]=initFilter()
+ }
+ return x?'修改已保存':'已添加到本地演示'
+}
+function editKb(x){
+ modal(x?'编辑知识库':'新增知识库',
+ input('名称','name',x?.name,'请输入知识库名称',true)+
+ multi('描述',x?.desc,'请描述知识库的用途和范围')+
+ selectField('策略','strategy',strategies,x?.strategy,'请选择分块策略')+
+ `<div class="row">${input('分片大小','size',x?.size,'请输入分片大小',false,'type="number"')}${field('分段重叠度',`<div class="percentField"><input type="number" name="overlap" min="0" max="100" step="any" placeholder="请输入分段重叠度" value="${esc(x?.overlap)}"><span>%</span></div>`)}</div>`,d=>saveItem(x,d),x?'确认修改':'确认创建')
+}
+function picker(selected=[]){
+ const list=groups.map(g=>{
+  const options=tags.filter(t=>t.group===g.id),current=options.find(t=>selected.includes(t.id))
+  return {g,options,current}
+ })
+ const choices=list.map(({g,options,current})=>`<label>
+ <input type="checkbox" data-group="${g.id}" aria-label="${esc(g.name)}" ${current?'checked':''} ${options.length?'':'disabled'}>
+ <span>${esc(g.name)}</span><small>${options.length} 个标签</small></label>`).join('')
+ const fields=list.map(({g,options,current})=>`<div class="groupLine" data-group-row="${g.id}" ${current?'':'hidden'}>
+ <span>${esc(g.name)}</span><select aria-label="${esc(g.name)}" data-tag="${g.id}" ${current?'':'disabled'} required>${opts(options,current?.id,'请选择标签')}</select></div>`).join('')
+ return `<div class="field"><span>版本标签</span><details id="groupChooser"><summary><span id="groupCaption">${list.filter(o=>o.current).map(({g})=>esc(g.name)).join('、')||'请选择分组'}</span>${icon('down',16)}</summary>
+ <div class="groupOptions">${choices||'<small>暂无分组</small>'}</div></details>
+ <p class="hint">先选择分组，再为每个分组选择一个标签</p>${fields}</div>`
+}
+const tagValues=()=>$$('#fields [data-tag]:enabled').map(el=>+el.value).filter(Boolean)
+document.addEventListener('change',e=>{
+ const g=e.target.dataset.group
+ if(!g)return
+ const s=$('[data-tag="'+g+'"]')
+ s.disabled=!e.target.checked
+ s.closest('.groupLine').hidden=s.disabled
+ if(s.disabled)s.value=''
+ $('#groupCaption').textContent=$$('#groupChooser input:checked').map(el=>byId(groups,el.dataset.group).name).join('、')||'请选择分组'
+})
+document.addEventListener('click',e=>{
+ const chooser=$('#groupChooser')
+ if(chooser?.open&&!chooser.contains(e.target))chooser.open=false
+})
+function labelDoc(x){
+ modal('文档标签 — '+x.name,picker(x.tags),()=>{x.tags=tagValues();x.time=now();return '文档标签已更新'},'确认')
+}
+function dropHtml(skill,x){
+ return `<div class="field"><span>${skill?'技能文件'+req:'上传文件'}</span><input type="file" id="upload" hidden ${skill?'accept=".md,.zip,.rar,.7z,.tar.gz,.tar"':'multiple'}>
+ ${skill?`<div class="skillFile"><button class="btn" type="button" id="drop">${icon('upload',16)}上传文件</button><div id="picked"></div></div><div class="hint">支持 .md、.zip、.rar、.7z、.tar.gz 格式</div>`:`<button class="drop" id="drop" type="button">${icon('upload',24)}点击或拖拽文件到此区域上传<small class="hint">一次最多 6 个文件</small></button><div id="picked"></div>`}</div>`
+}
+function dropArea(skill,x){
+ const pick=$('#upload'),drop=$('#drop');let files=[]
+ function list(){
+ $('#picked').innerHTML=files.map((f,i)=>`<div class="groupLine"><span>${esc(f.name)}</span><button type="button" data-rm="${i}" aria-label="移除文件">${icon('close',15)}</button></div>`).join('')|| (x?`<div class="uploaded" title="${esc(x.filename)}">✓ 已上传</div>`:'')
+ }
+ function add(newFiles){
+ error('')
+ if(skill&&(newFiles.length!==1||!/\.(md|zip|rar|7z|tar\.gz|tar)$/i.test(newFiles[0].name)))return error('请选择一个支持的技能文件。')
+ if(!skill&&files.length+newFiles.length>6)return error('一次最多上传 6 个文件，请重新选择。')
+ files=skill?[...newFiles]:files.concat([...newFiles]);list()
+ }
+ drop.onclick=()=>pick.click()
+ pick.onchange=()=>{if(pick.files.length)add(pick.files);pick.value=''}
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('hot')}
+ drop.ondragleave=()=>drop.classList.remove('hot')
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hot');add(e.dataTransfer.files)}
+ $('#picked').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){files.splice(+b.dataset.rm,1);list()}}
+ list();return ()=>files
+}
+function addDoc(){
+ let files;
+ modal('新增文档',selectField('知识库','k',kb,filters.docs.k,'请选择知识库',true)+picker()+dropHtml(false),d=>{
+ if(!files().length)return error('请选择要上传的文档。')
+ docs.unshift(...files().map(f=>({id:newId(),origin:'平台',name:f.name,k:+d.k,tags:tagValues(),time:now(),on:false})))
+ filters.docs={...initFilter(),k:d.k};batch=false;return `已添加 ${files().length} 篇演示文档`},'确认创建','medium')
+ files=dropArea(false)
+}
+function editSkill(x){
+ let files
+ modal(x?'编辑技能':'新增技能',`<div class="row">${input('技能名称','name',x?.name,'请输入技能名称',true)}${input('技能编码','code',x?.code,'如 SK001',true)}</div>`+multi('描述',x?.desc,'请输入技能描述')+
+ `<div class="row">${input('版本','version',x?.version??'v1.0.0','如 v1.0.0')}${selectField('分类','category',cats,x?.category)}</div>`+dropHtml(true,x),async d=>{
+ const f=files()[0];if(!f&&!x)return error('请上传技能文件。')
+ const origin=$('#drop');if(f){d.filename=f.name;d.source=/\.md$/i.test(f.name)?await f.text():''}
+ if(!dialog.open||!form.contains(origin))return false
+ return saveItem(x,d)
+ },'保存','medium')
+ files=dropArea(true,x)
+}
+
+
+function editTag(tag){
+ const selected=tag?.group??groups[0]?.id
+ const fields=input('标签名称','name',tag?.name,'例如：金融',true,'maxlength="15"')+
+  selectField('标签分组','group',groups,selected,groups.length?'':'请选择分组',true)+
+  '<p class="hint tagGroupHint">分组可在「分组管理」中自定义</p>'+
+  multi('版本说明',tag?.desc,'例如：生产环境当前稳定版本',50)
+ modal(tag?'编辑标签':'新建标签',fields,data=>{
+  const group=Number(data.group)
+  // Keep each document's tags within the one-tag-per-group constraint.
+  if(tag&&tag.group!==group&&relation(tag).some(doc=>doc.tags.some(id=>id!==tag.id&&byId(tags,id)?.group===group))){
+   return error('有关联文档已使用目标分组中的其他标签，请先调整该文档的标签。')
+  }
+  return saveItem(tag,{...data,group})
+ },'保存','tagEditor')
+}
+
+function tagDetail(tag){
+ const items=relation(tag)
+ const list=items.map(doc=>`<li>
+  <span class="tagDocIcon" aria-hidden="true">K</span>
+  <div><strong>${esc(doc.name)}</strong><small>更新于 ${esc(doc.time)} · V${esc(tag.name)}</small></div>
+ </li>`).join('')
+ const content=`<div class="tagBadge" style="${tone(tag.group-1)}">${icon('tag',16)}${esc(tag.name)}</div>
+ <dl class="tagFacts">
+  <dt>所属分组</dt><dd>${label(groups,tag.group)}</dd>
+  <dt>最近更新</dt><dd>${esc(tag.time)}</dd>
+ </dl>
+ <h3 class="tagDocumentsTitle">关联文档 <span>${items.length} 篇</span></h3>
+ ${items.length?`<ul class="tagDocuments">${list}</ul>`:'<p class="tagEmpty">暂无关联文档</p>'}`
+ modal(tag.name,content,null,'关闭','drawer')
+ const close=$('#overlay .modalTitle button')
+ close.setAttribute('aria-label','关闭')
+ close.title='关闭'
+ $('#overlay .foot').innerHTML=button('编辑','edit','btn main','',tag.id)+button('删除','del','btn danger','trash',tag.id)
+}
+
+function groupsModal(){
+ const list=groups.map((group,i)=>`<li>
+  <span class="tagGroupNumber">${String(i+1).padStart(2,'0')}</span>
+  <span>${esc(group.name)}</span>
+  <small>${tags.filter(t=>t.group===group.id).length} 个标签</small>
+  ${ib('trash','删除分组','removeGroup','',group.id)}
+ </li>`).join('')
+ const content=`<div class="tagAddGroup">
+  <input placeholder="输入新分组名称" id="gname" aria-label="分组名称" maxlength="15">
+  ${button('新增分组','addGroup','btn main','plus')}
+ </div>${groups.length?`<ol class="tagGroups">${list}</ol>`:'<p class="tagEmpty">暂无分组</p>'}`
+ modal('分组管理',content,null,'完成','tagGroupEditor')
+ $('#gname').onkeydown=event=>{
+  if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addGroup()}
+ }
+}
+
+function addGroup(){
+ const name=$('#gname').value.trim()
+ if(!name)return error('请输入分组名称')
+ groups.push({id:newId(),name})
+ page()
+ groupsModal()
+}
+
+function removeGroup(id){
+ if(tags.some(t=>t.group===id))return error('分组内还有标签，请先移出或删除标签。')
+ modal('删除分组',`确认删除「${label(groups,id)}」分组吗？`,()=>{
+  groups=groups.filter(g=>g.id!==id)
+  if(+filters.tags.group===id)filters.tags=initFilter()
+  return '已删除分组'
+ },'删除','',true)
+}
+
+function previewSkill(s) {
+  const filename = String(s.filename || '');
+  const source = String(s.source ?? '');
+
+  // Only generated markup is interpreted. File contents and filenames are text.
+  function inline(text) {
+    return text.split(/(\x60[^\x60]+\x60|\*\*[^*]+\*\*)/g).map((part, i) => {
+      if (!(i % 2)) return esc(part);
+      if (part.startsWith('*')) return '<strong>' + esc(part.slice(2, -2)) + '</strong>';
+      return '<code>' + esc(part.slice(1, -1)) + '</code>';
+    }).join('');
+  }
+
+  function render(text) {
+    const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
+    const blocks = [];
+    let i = 0;
+    const cells = row => row.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+    const list = line => /^\s*([-+*]|\d+[.)])\s+(.+)$/.exec(line);
+    const code = value => '<pre><code>' + esc(value) + '</code></pre>';
+    if (lines[0] === '---') {
+      const end = lines.indexOf('---', 1);
+      if (end > 0) {
+        blocks.push(code(lines.slice(1, end).join('\n')));
+        i = end + 1;
+      }
+    }
+    while (i < lines.length) {
+      const line = lines[i++];
+      if (!line.trim()) continue;
+      const fence = /^\s*(\x60{3}|~~~)/.exec(line);
+      const title = /^(#{1,6})\s+(.+)$/.exec(line);
+      const item = list(line);
+      if (fence) {
+        const start = i;
+        while (i < lines.length && !lines[i].trim().startsWith(fence[1])) i++;
+        blocks.push(code(lines.slice(start, i).join('\n')));
+        i++;
+      } else if (title) {
+        const tag = 'h' + title[1].length;
+        blocks.push('<' + tag + '>' + inline(title[2]) + '</' + tag + '>');
+      } else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+        blocks.push('<hr>');
+      } else if (/^\s*>/.test(line)) {
+        const group = [line];
+        while (i < lines.length && /^\s*>/.test(lines[i])) group.push(lines[i++]);
+        blocks.push('<blockquote>' + group.map(x => inline(x.replace(/^\s*> ?/, ''))).join('<br>') + '</blockquote>');
+      } else if (item) {
+        const tag = /^\d/.test(item[1]) ? 'ol' : 'ul';
+        const rows = [item[2]];
+        while (i < lines.length) {
+          const next = list(lines[i]);
+          if (!next || /^\d/.test(next[1]) !== (tag === 'ol')) break;
+          rows.push(next[2]);
+          i++;
+        }
+        blocks.push('<' + tag + '>' + rows.map(x => '<li>' + inline(x) + '</li>').join('') + '</' + tag + '>');
+      } else if (line.includes('|') && lines[i]?.includes('|') && cells(lines[i]).every(x => /^:?-{2,}:?$/.test(x))) {
+        const row = (value, tag) => '<tr>' + cells(value).map(x => '<' + tag + '>' + inline(x) + '</' + tag + '>').join('') + '</tr>';
+        i++;
+        const rows = [];
+        while (i < lines.length && lines[i].includes('|')) rows.push(row(lines[i++], 'td'));
+        blocks.push('<div class="sk-table"><table><thead>' + row(line, 'th') + '</thead><tbody>' + rows.join('') + '</tbody></table></div>');
+      } else {
+        blocks.push('<p>' + inline(line) + '</p>');
+      }
+    }
+    return blocks.join('');
+  }
+
+  const style = `<style>
+    .skpreview{font-size:14px;color:var(--ink);line-height:1.7;min-width:0}
+    .skpreview .sk-filename{display:flex;align-items:center;gap:8px;margin-bottom:14px;overflow-wrap:anywhere;font-weight:500}
+    .skpreview .sk-filename svg{color:var(--blue);flex:none}
+    .skpreview .sk-empty{text-align:center;padding:56px 8px;color:var(--muted)}
+    .skpreview .sk-panes{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .skpreview .sk-pane{background:var(--panel);min-width:0}
+    .skpreview .sk-pane+.sk-pane{border-left:1px solid var(--line)}
+    .skpreview .sk-label{padding:10px 16px;font-weight:600;border-bottom:1px solid var(--line)}
+    .skpreview .sk-scroll{height:min(52vh,540px);overflow:auto;overscroll-behavior:contain;padding:16px;overflow-wrap:anywhere}
+    .skpreview pre,.skpreview code{font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;color:inherit;overflow-wrap:anywhere;background:var(--soft)}
+    .skpreview pre{margin:0;border:0;border-radius:0}
+    .skpreview .sk-page :is(h1,h2,h3,h4,h5,h6){font-size:15px;line-height:1.5;font-weight:600;margin:18px 0 8px;color:inherit;display:block}
+    .skpreview .sk-page h1{font-size:19px}
+    .skpreview .sk-page h2{font-size:16px}
+    .skpreview .sk-page :is(p,ul,ol,blockquote,pre,.sk-table){margin:0 0 10px;color:inherit;font-size:14px}
+    .skpreview .sk-page :first-child{margin-top:0}
+    .skpreview .sk-page :is(ul,ol){padding-left:22px}
+    .skpreview .sk-page ul{list-style:disc}
+    .skpreview .sk-page ol{list-style:decimal}
+    .skpreview .sk-page blockquote{border-left:3px solid var(--blue);padding:6px 12px;background:var(--soft)}
+    .skpreview .sk-page hr{margin:16px 0;border:0;border-top:1px solid var(--line)}
+    .skpreview .sk-page code{padding:2px 4px;border-radius:4px}
+    .skpreview .sk-page pre{padding:12px;border-radius:8px}
+    .skpreview .sk-page pre code{padding:0}
+    .skpreview .sk-table{overflow:auto}
+    .skpreview .sk-table table{width:100%;min-width:0;border-collapse:collapse;table-layout:auto}
+    .skpreview .sk-table :is(th,td){position:static;text-align:left;font-size:13px;color:inherit;padding:7px 10px;white-space:normal;min-width:6em;max-width:none;height:auto;border:1px solid var(--line)}
+    .skpreview .sk-table th{background:var(--soft)}
+    @media(max-width:760px){
+      .skpreview .sk-panes{grid-template-columns:1fr}
+      .skpreview .sk-pane+.sk-pane{border-left:none;border-top:1px solid var(--line)}
+      .skpreview .sk-scroll{height:24vh;padding:12px}
+    }
+  </style>`;
+  let content;
+  if (!/\.md$/i.test(filename)) {
+    content = '<div class="sk-empty">暂不支持预览该文件格式</div>';
+  } else if (!source.trim()) {
+    content = '<div class="sk-empty">暂无可预览的内容</div>';
+  } else {
+    content = `<div class="sk-panes">
+      <div class="sk-pane"><div class="sk-label">源文件</div><pre class="sk-scroll" tabindex="0" aria-label="源文件">${esc(source)}</pre></div>
+      <div class="sk-pane"><div class="sk-label">页面展示</div><div class="sk-scroll sk-page" tabindex="0" aria-label="页面展示">${render(source)}</div></div>
+    </div>`;
+  }
+  const html = style + `<div class="skpreview"><div class="sk-filename">${icon('file',18)}${esc(filename)}</div>${content}</div>`;
+  modal('技能文件预览', html, null, '关闭', 'drawer skillPreview');
+  const close = $('#overlay .modalTitle button');
+  close.setAttribute('aria-label', '关闭');
+  close.title = '关闭';
+  $('#overlay .foot').replaceChildren();
+}
+
+const pageSize=10;
+function table(){
+ const f=filters[tabKey],items=visibleRows(),max=Math.max(1,Math.ceil(items.length/pageSize));f.page=Math.min(Math.max(f.page,1),max)
+ const rows=items.slice((f.page-1)*pageSize,f.page*pageSize),any=checked.size,all=rows.every(x=>checked.has(x.id))
+ const pg=(n,t)=>`<button aria-label="第 ${n} 页" data-act="page" data-id="${n}" ${n===f.page?'class="active" aria-current="page"':''} ${n<1||n>max?'disabled':''}>${t}</button>`
+ const scroll=$('.tableWrap')?.scrollLeft||0;
+ $('#table').innerHTML=(batch?`<div class="batch">${any?'已选 '+any+' 个文档':'请选择文档'}${['启用','停用','删除'].map((t,i)=>`<button data-act="bulk" data-id="${i}" ${i===2?'class="danger"':''} ${any?'':'disabled'}>批量${t}</button>`).join('')}</div>`:'')+
+ `<div class="tableWrap"><table class="${tabKey}" aria-label="${titles[tabKey]}">${columns()}<thead><tr>${batch?`<th class="fit"><input type="checkbox" aria-label="全选本页" id="all" ${rows.length?'':'disabled'} ${rows.length&&all?'checked':''}></th>`:''}${headings[tabKey].map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(tabKey==='memory'?memoryRow:tableRow).join('')}</tbody></table>${rows.length?'':'<div class="empty">没有符合条件的记录'+button('清空筛选','reset','link')+'</div>'}</div>`+
+ `<nav class="pages" aria-label="分页"><span id="adminTotal" role="status">共 ${items.length} 条</span>${pg(f.page-1,icon('left',14))}${Array.from({length:max},(_,i)=>i+1).filter(n=>n===1||n===max||Math.abs(n-f.page)<3).map(n=>pg(n,n)).join('')}${pg(f.page+1,icon('right',14))}</nav>`;
+ $('.tableWrap').scrollLeft=scroll;
+ if(batch)$('#all').indeterminate=!all&&rows.some(x=>checked.has(x.id))
+}
+
+const titles={projects:'项目管理',kb:'知识库管理',docs:'文档列表',tags:'标签管理',skills:'技能库管理',memory:'用户记忆管理'}
+headings.memory=['用户角色','工作台账号','来源智能体','记忆类型','记忆内容','更新时间','操作']
+placeholder.memory='搜索角色、手机号、类型或内容'
+const memory=[
+ ['采购专员','13800000001','询报价助手','关注品牌','询价时优先查看西门子和施耐德。','2026-12-23 10:16:47','工作台'],
+ ['采购专员','13800000001','询报价助手','报价习惯','比较报价时，优先展示有现货的供应商。','2026-12-22 14:28:47','平台'],
+ ['仓库主管','13800000002','补货助手','关注类别','重点关注华东仓的五金配件库存。','2026-12-23 00:22:47','平台'],
+ ['仓库主管','13800000002','下单智能体','偏好语言','使用简体中文展示订单摘要。','2026-12-21 08:46:47','工作台'],
+ ['采购主管','13800000003','下单智能体','常用操作','下单前核对收货地址和预计交期。','2026-12-22 04:34:47','工作台'],
+ ['采购主管','13800000003','询报价助手','报价习惯','报价单按含税单价升序排列。','2026-12-20 22:52:47','平台'],
+ ['运营专员','13800000004','补货助手','报表偏好','按周汇总各门店的缺货商品。','2026-12-20 15:12:47','工作台'],
+ ['运营专员','13800000004','询报价助手','关注品牌','采购照明设备时优先查看飞利浦。','2026-12-19 09:36:12','平台']
+].map(([role,account,agent,name,content,time,origin],i)=>({id:100+i,role,account,agent,name,content,time,origin}))
+// Origin belongs to a record, independent of knowledge base, agent, status and category.
+for(const list of [kb,docs,tags,skills]){
+ list.forEach((x,i)=>x.origin=[0,2,3,6,8,11,13].includes(i)?'平台':'工作台')
+}
+const initFilter=()=>({q:'',draft:'',page:1,k:'',group:'',category:'',status:'',origin:'',agent:'',start:'',end:''})
+const filters=Object.fromEntries(Object.keys(headings).map(k=>[k,initFilter()]))
+const checked=new Set()
+let tabKey='memory',batch=false,noticeTimeout
+function toast(message){
+ clearTimeout(noticeTimeout)
+ $('#notice').textContent=message
+ noticeTimeout=setTimeout(()=>$('#notice').textContent='',2200)
+}
+function columns(){
+ const sizes={memory:[8.1,11.7,9.5,8.1,31,16.3,15.3],kb:[18,23,10,8.5,10,14,8,8.5],docs:[23,17,21,15,9,15],tags:[28,20,15,24,13],skills:[13,12,8,8,19,15,8,17]}
+ return `<colgroup>${batch?'<col style="width:46px">':''}${sizes[tabKey].map(n=>`<col style="width:${n}%">`).join('')}</colgroup>`
+}
+function memoryRow(x,i,rows){
+ const same=y=>y&&y.role===x.role&&y.account===x.account
+ let count=1
+ while(same(rows[i+count]))count++
+ const user=same(rows[i-1])?'':[x.role,x.account].map(t=>`<td rowspan="${count}" class="identity">${esc(t)}</td>`).join('')
+ const ops=button('查看','viewMemory','viewBtn','',x.id)+button('编辑','edit','','',x.id)+button('删除','del','danger','',x.id)
+ return `<tr data-id="${x.id}" data-origin="${x.origin}">${user}<td>${esc(x.agent)}</td><td>${esc(x.name)}</td><td><div class="memText" title="${esc(x.content)}">${esc(x.content)}</div></td><td>${esc(x.time)}</td><td><div class="ops">${ops}</div></td></tr>`
+}
+function memoryDetails(x,readOnly){
+ const entries=[['用户角色',x.role],['工作台账号',x.account],['来源智能体',x.agent],['来源',x.origin]]
+ if(readOnly)entries.push(['记忆类型',x.name],['记忆内容',x.content],['更新时间',x.time])
+ return `<dl class="memoryInfo">${entries.map(([label,value])=>`<dt>${label}</dt><dd>${esc(value)}</dd>`).join('')}</dl>`
+}
+function editMemory(x){
+ modal('编辑用户记忆',memoryDetails(x,false)+input('记忆类型','name',x.name,'请输入记忆类型',true,'maxlength="50"')+
+ field('记忆内容',`<textarea name="content" placeholder="请输入记忆内容" required maxlength="2000">${esc(x.content)}</textarea>`,true),d=>saveItem(x,d))
+}
+function changeItems(items,op){
+ const del=op===2
+ const resource={kb:'知识库',docs:'文档',skills:'技能',tags:'标签',memory:'用户记忆'}[tabKey]
+ const verb=del?'删除':tabKey==='skills'?(op?'失效':'生效'):(op?'停用':'启用')
+ const x=items[0],name=items.length===1?`「${esc(x.name)}」`:`所选的 ${items.length} 篇文档`
+ if(del&&((tabKey==='kb'&&docs.some(d=>d.k===x.id))||(tabKey==='tags'&&relation(x).length))){
+  return modal('暂时无法删除'+resource,`${name}仍有关联文档，请先处理文档。`,null,'知道了')
+ }
+ const detail=tabKey==='memory'?`<p class="hint">${esc(x.account)} · ${esc(x.content)}</p>`:''
+ modal(verb+resource,`<p>${tabKey==='skills'&&!del?'确认将'+name+'设为'+verb:'确认'+verb+name}吗？</p>${detail}`,()=>{
+  if(del){
+   const data=myData()
+   for(const item of items)data.splice(data.indexOf(item),1)
+   if(tabKey==='kb'&&Number(filters.docs.k)===x.id)filters.docs.k=''
+  }else items.forEach(item=>{item.on=op===0;item.time=now()})
+  return resource+'已'+verb
+ },'确认'+verb,'',del)
+}
+function visibleRows(){
+ const f=filters[tabKey],q=f.q.toLowerCase()
+ return myData().filter(x=>{
+  if(f.origin&&x.origin!==f.origin)return false
+  if(tabKey==='memory'){
+   const day=x.time.slice(0,10)
+   return (!f.agent||x.agent===f.agent)&&(!f.start||day>=f.start)&&(!f.end||day<=f.end)&&
+    [x.role,x.account,x.name,x.content].some(value=>value.toLowerCase().includes(q))
+  }
+  return x.name.toLowerCase().includes(q)&&(!f.status||(x.on?'生效':'失效')===f.status)&&
+    (!f.k||+f.k===x.k)&&(!f.group||+f.group===x.group)&&(!f.category||f.category===x.category)
+ })
+}
+function optionGroup(key,title,options){
+ const current=filters[tabKey][key]
+ return `<div class="filterGroup"><span>${title}</span><div role="group" aria-label="${title}" class="${key}Filter choices">${['',...options].map(v=>`<button type="button" data-choice="${key}" data-value="${v}" aria-pressed="${current===v}">${v||'全部'}</button>`).join('')}</div></div>`
+}
+function period(f){
+ const date=(k,label)=>`<label><input id="${k}Date" type="date" data-filter="${k}" aria-label="${label}" value="${f[k]}" class="${f[k]?'hasDate':''}"><span>${label}</span></label>`
+ return `<div class="datePair">${date('start','开始日期')}<span>→</span>${date('end','结束日期')}<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></div>`
+}
+function page(){
+ const f=filters[tabKey]
+ const sel=(k,list,name)=>`<select aria-label="${name}" data-filter="${k}" id="${k}Filter">${opts(list,f[k],name)}</select>`
+ let extra='',buttons=''
+ if(tabKey==='memory')extra=sel('agent',[...new Set(memory.map(x=>x.agent).concat(f.agent||[]))],'全部智能体')+period(f)
+ if(tabKey==='docs'){
+  extra=sel('k',kb,'全部知识库')+sel('status',['生效','失效'],'全部状态')
+  buttons=button(batch?'退出批量':'批量操作','batch','controlBtn')
+ }
+ if(tabKey==='tags'){
+  extra=sel('group',groups,'全部分组')+ib('refresh','刷新','refresh','controlBtn')
+  buttons=button('分组管理','groups','controlBtn','group')
+ }
+ if(tabKey==='skills'){
+  extra=optionGroup('status','状态',['生效','失效'])+optionGroup('category','分类',cats)+sel('category',cats,'全部分类')
+ }
+ if(tabKey!=='memory')buttons+=button(addLabel[tabKey],'add','controlBtn solid','plus')
+ $('#adminView').innerHTML=`<div class="adminBody">
+  <header class="adminHeading"><h1 id="adminTitle">${titles[tabKey]}</h1><div>${buttons}</div></header>
+  <div class="filterPanel" role="search" aria-label="${titles[tabKey]}筛选">
+   <div class="filterLine ${tabKey}">
+    <div class="adminQuery"><input id="adminSearch" type="search" placeholder="${placeholder[tabKey]}" aria-label="${placeholder[tabKey]}" value="${esc(f.draft)}">${button('搜索','query','solid')}</div>
+    ${optionGroup('origin','来源',['平台','工作台'])}${extra}${button('重置','reset','controlBtn')}
+   </div>
+  </div>
+  <div id="table"></div></div>`
+ table()
+}
+function refilter(){
+ const f=filters[tabKey]
+ f.page=1
+ if(tabKey==='skills')$('#categoryFilter').value=f.category
+ $$('#adminView [data-choice]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.value===f[btn.dataset.choice])))
+ uncheck()
+ table()
+}
+function query(){
+ const f=filters[tabKey]
+ f.q=f.draft=$('#adminSearch').value.trim()
+ refilter()
+}
+const view=$('#adminView')
+view.addEventListener('input',({target:el})=>{
+ if(el.id==='adminSearch'){
+  filters[tabKey].draft=el.value
+  if(!el.value)query()
+ }
+})
+view.addEventListener('keydown',e=>{
+ if(e.target.id==='adminSearch'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();query()}
+})
+view.addEventListener('change',({target:el})=>{
+ const f=filters[tabKey],k=el.dataset.filter
+ if(k){
+  f[k]=el.value
+  if(k==='start'||k==='end'){
+   if(f.start&&f.end&&f.start>f.end){
+    f[k]=el.value=''
+    toast('开始日期不能晚于结束日期')
+   }
+   el.classList.toggle('hasDate',Boolean(el.value))
+  }
+  refilter()
+ }
+ if(el.dataset.check){checked[el.checked?'add':'delete'](+el.dataset.check);table()}
+ if(el.id==='all'){
+  visibleRows().slice((f.page-1)*pageSize,f.page*pageSize).forEach(x=>checked[el.checked?'add':'delete'](x.id))
+  table()
+ }
+})
+view.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-choice]')
+ if(!b)return
+ filters[tabKey][b.dataset.choice]=b.dataset.value
+ refilter()
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#adminView [data-act],#overlay [data-act]')
+ if(!b)return
+ const a=b.dataset.act,id=+b.dataset.id,x=byId(myData(),id)
+ switch(a){
+ case 'viewMemory':modal('查看用户记忆',memoryDetails(x,true),null,'关闭');break
+ case 'query':query();break
+  case 'page':filters[tabKey].page=id;table();break
+ case 'reset':filters[tabKey]=initFilter();uncheck();page();break
+ case 'refresh':page();toast('标签列表已刷新');break
+ case 'dismiss':dismiss();break
+ case 'add':case 'edit':({kb:editKb,docs:addDoc,tags:editTag,skills:editSkill,memory:editMemory})[tabKey](x);break
+ case 'batch':batch=!batch;uncheck();page();break
+ case 'bulk':changeItems(docs.filter(d=>checked.has(d.id)),id);break
+ case 'toggle':changeItems([x],x.on?1:0);break
+ case 'del':changeItems([x],2);break
+ case 'label':labelDoc(x);break
+ case 'groups':groupsModal();break
+ case 'addGroup':addGroup();break
+ case 'removeGroup':removeGroup(id);break
+ case 'detail':tagDetail(x);break
+ case 'preview':previewSkill(x);break
+ }
+})
+dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()})
+function navigation(){
+ const symbols={kb:'book',docs:'file',tags:'tag',skills:'books',memory:'history'}
+ const groupIcon='<svg class="icon"><use href="#down"/></svg>'
+ const list=['智能体管理','kb','docs','tags','skills','Prompt管理','业务术语管理','会话管理','聊天记录','memory','服务注册','消息集成']
+ const sub=list.map(k=>titles[k]?`<button class="sideItem" data-route="${k}" title="${titles[k]}">${icon(symbols[k])}<span>${titles[k]}</span></button>`:`<div class="sideItem inert">${k}</div>`).join('')
+ const sections=items=>items.map(title=>`<div class="sideGroup">${title}${groupIcon}</div>`).join('')
+ $('#sections').innerHTML=sections(['API KEYS'])+`<button id="toggleAgent" class="sideGroup" aria-expanded="true" aria-controls="agentPages">Agent管理${groupIcon}</button><div id="agentPages">${sub}</div>`+sections(['AI 能力工厂','资源中心','安全与审计','token聚合管理','账户管理','财务管理'])
+ $('.openTabs').innerHTML=Object.keys(titles).map(k=>`<button data-route="${k}">${titles[k]}</button>`).join('')
+ $('#toggleAgent').onclick=()=>{
+  $('#agentPages').hidden=!$('#agentPages').hidden
+  $('#toggleAgent').setAttribute('aria-expanded',String(!$('#agentPages').hidden))
+ }
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('[data-route]')
+  if(!link)return
+  const next='#'+link.dataset.route
+  if(location.hash!==next){
+   try{history.pushState(null,'',next)}
+   catch{location.hash=next;return}
+  }
+  route()
+ })
+ window.addEventListener('hashchange',route)
+ window.addEventListener('resize',keepTabVisible)
+ route()
+}
+function keepTabVisible(){
+ const tabs=$('.openTabs'),active=tabs.querySelector('[aria-current=page]')
+ if(!active)return
+ const bounds=tabs.getBoundingClientRect(),rect=active.getBoundingClientRect()
+ if(rect.left<bounds.left)tabs.scrollLeft+=rect.left-bounds.left
+ if(rect.right>bounds.right)tabs.scrollLeft+=rect.right-bounds.right
+}
+function route(){
+ const hash=location.hash.slice(1)
+ const key=hash==='newProject'?'projects':Object.hasOwn(titles,hash)?hash:'projects'
+ const project=key==='projects'
+ if(dialog.open)dismiss()
+ if($('#projectDrawer').open)$('#closeProject').click()
+ batch=false;uncheck()
+ tabKey=key
+ document.title=titles[key]+' · 千匠智元'
+ $('#app').classList.toggle('managing',!project)
+ $('.content').hidden=!project
+ view.hidden=project
+ $('#dev').hidden=!project
+ $('#toggleDev').setAttribute('aria-expanded',String(project))
+ $('#agentPages').hidden=project
+ $('#toggleAgent').setAttribute('aria-expanded',String(!project))
+ $('.crumb').innerHTML=`${project?'开发工具':'Agent管理'} <b>/</b> <span>${titles[key]}</span>`
+ $$('[data-route]').forEach(b=>{
+  const active=b.dataset.route===key
+  b.classList.toggle('active',active)
+  if(active)b.setAttribute('aria-current','page')
+  else b.removeAttribute('aria-current')
+ })
+ if(!project)page()
+ else view.replaceChildren()
+ view.scrollTop=0
+ const active=$('.sidebar [aria-current=page]')
+ const nav=$('.sidebar nav')
+ if(project)nav.scrollTop=0
+ else if(active&&nav.clientHeight){
+  const delta=active.getBoundingClientRect().bottom-nav.getBoundingClientRect().bottom
+  if(delta>0||active.getBoundingClientRect().top<nav.getBoundingClientRect().top)nav.scrollTop=Math.max(0,nav.scrollTop+delta+12)
+ }
+ keepTabVisible()
+ if(hash==='newProject')$('#newProject').click()
+}
+navigation()
+
+})()
+</script>
+</body>
+</html>
