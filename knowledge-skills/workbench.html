@@ -362,6 +362,75 @@ main #head:has(h1)+#page .intro{margin-top:0}
  .skillFilters .filterSelect svg{right:4px;width:13px}
  .skillFilters .search input[type=search]{font-size:12px;padding-inline:6px 2px}
 }
+/* Keep each source selector in the row with its list's query controls. */
+#page{container-type:inline-size}
+.resourceControls{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"sub add" "filters filters";align-items:center;row-gap:16px}
+.resourceControls .sub{grid-area:sub;justify-self:start}
+.resourceControls .actions{grid-area:add;justify-self:end}
+.resourceControls .filters{grid-area:filters}
+.filters{flex-wrap:nowrap;min-width:0}
+.filters>*{flex:none}
+.filters .searchBlock{flex:0 1 auto;min-width:185px}
+.searchBlock .search{min-width:0}
+.searchBlock .btn,.skillFilters .queryBtn{flex:none}
+.skillControls .skillFilters .search{min-width:128px}
+.originFilter{display:flex;align-items:center;gap:8px;white-space:nowrap;margin-left:8px;font-size:13px;color:var(--muted)}
+.originFilter span{margin-right:4px}
+.originFilter button{height:30px;line-height:20px;flex:none;padding:0 16px;border-radius:5px;background:var(--panel);color:var(--ink);border:1px solid var(--edge)}
+.originFilter button:hover{background:var(--over);color:var(--blue);border-color:var(--blue)}
+.originFilter button[aria-pressed=true]{background:var(--accent);color:var(--blue);border-color:var(--blue);font-weight:500}
+@container (min-width:870px){
+ .kbControls{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sub filters add"}
+ .kbControls .filters{justify-self:end;max-width:100%}
+}
+@container (max-width:1020px){
+ .originFilter{margin-left:4px;gap:6px}
+ .originFilter button{padding-inline:11px}
+ .originFilter span{margin-right:2px}
+ .kbControls .searchBlock input[type=search]{width:clamp(145px,19cqi,194px)}
+}
+@container (max-width:820px){
+ .filters{gap:7px}
+ .originFilter{margin-left:2px;gap:5px;font-size:12px}
+ .originFilter button{padding-inline:8px}
+ .originFilter span{margin-right:1px}
+ .skillFilters select{width:98px;padding-inline:8px 22px}
+ .skillFilters .filterSelect svg{right:5px}
+ .skillFilters .queryBtn{padding-inline:9px;min-width:50px}
+ .skillControls .actions .btn{padding-inline:10px}
+ .docsFilters select[data-filter=k]{max-width:138px}
+}
+@container (max-width:698px){
+ .resourceControls{row-gap:11px}
+ .filters{overflow-x:auto;padding-block:4px;margin-block:-4px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+ .filters button:focus-visible{outline-offset:-2px}
+ .skillFilters .queryBtn{width:36px;min-width:36px;padding:0}
+ .skillFilters .queryBtn span{display:none}
+ .skillFilters .queryBtn svg{display:block}
+ .skillFilters select{width:86px;font-size:12px;padding-inline:7px 16px}
+ .skillFilters .filterSelect svg{right:4px;width:12px}
+ .skillControls .skillFilters .search{min-width:114px}
+ .skillControls .skillFilters{gap:5px}
+ .filters .searchBlock{flex:0 0 208px}
+ .filters .searchBlock .search{flex:1;min-width:0}
+ .filters .searchBlock input[type=search]{width:100%}
+ .filters .searchBlock .queryBtn{min-width:48px;padding-inline:8px}
+ .filters .search input[type=search]{text-overflow:ellipsis}
+ .docsFilters select[data-filter=k]{max-width:121px}
+}
+@container (max-width:489px){
+ .resourceControls{grid-template-areas:"sub sub" "filters filters" "add add"}
+ .resourceControls .filters{width:auto}
+ .skillControls .skillFilters .search{flex:0 0 125px}
+ .filters .searchBlock{flex-basis:189px}
+ .kbFilters .searchBlock{flex:1 0 146px;min-width:146px}
+ .kbFilters .search input[type=search]{padding-inline:8px 4px}
+ .kbFilters .search svg{display:none}
+}
+@container (max-width:382px){
+ .skillControls .skillFilters .search{flex-basis:clamp(69px,100cqi - 209px,125px);min-width:69px}
+ .skillFilters select{width:76px}
+}
 .linkedOnly{font-size:12px;margin-bottom:12px;padding:5px 12px;background:var(--accent);color:var(--blue)}
 .percentField{position:relative}
 .percentField input[type=number]{width:100%;padding-right:29px}
@@ -589,7 +658,11 @@ let skills=[
 const byId=(arr,id)=>arr.find(o=>o.id===+id);
 const label=(list,id)=>esc(byId(list,id)?.name??'—')
 const myData=()=>({kb,docs,tags,skills})[tabKey]
-const initFilter=()=>({q:'',page:1,linked:'',k:'',group:'',status:'',category:''})
+const initFilter=()=>({q:'',page:1,origin:'',linked:'',k:'',group:'',status:'',category:''})
+// The same demo records have the same origin on the workbench and in admin.
+for(const list of [kb,docs,tags,skills]){
+ list.forEach((x,i)=>x.origin=[0,2,3,6,8,11,13].includes(i)?'平台':'工作台')
+}
 const filters={kb:initFilter(),docs:initFilter(),tags:initFilter(),skills:initFilter()}
 const titles={kb:'知识库管理',docs:'文档管理',tags:'标签管理',skills:'技能'}
 let tabKey=location.hash==='#settings'?'settings':'kb',lastK='kb',batch=false,checked=new Set(),historyOpen=true,navOpen=true;
@@ -751,6 +824,10 @@ function switchTo(key){
  }
  $('#page').scrollTop=0;shell();page()
 }
+function originFilter(value){
+ return `<div class="originFilter" role="group" aria-label="来源"><span>来源</span>${['','平台','工作台'].map(v=>
+  `<button type="button" data-origin-choice="${v}" aria-pressed="${value===v}">${v||'全部'}</button>`).join('')}</div>`
+}
 function page(){
  if(tabKey==='settings')return settingsPage()
  const skill=tabKey==='skills',f=filters[tabKey];
@@ -759,15 +836,15 @@ function page(){
  const searchInput=`<label class="search">${icon('search',16)}<input type="search" value="${esc(f.draft??f.q)}" placeholder="${placeholder[tabKey]}" aria-label="${placeholder[tabKey]}" id="search"></label>`
  const search=`<div class="searchBlock">${searchInput}${tabKey==='tags'?ib('search','搜索','query'):button('搜索','query','btn queryBtn')}</div>`
  const drop=control=>`<label class="filterSelect">${control}${icon('down',15)}</label>`
- const toolbar=skill
-  ?`<div class="filters skillFilters" role="search" aria-label="筛选技能">${searchInput}${drop(status)}${drop(sel('category',cats,'全部分类'))}<button type="button" data-act="query" class="btn queryBtn" aria-label="搜索">${icon('search',16)}<span>搜索</span></button></div>`
-  :`<div class="filters">${search}${({kb:'',docs:sel('k',kb,'全部知识库')+status,tags:sel('group',groups,'全部分组')+ib('refresh','刷新','refresh')})[tabKey]}</div>`
+ const controls=skill
+  ?`${searchInput}${drop(status)}${drop(sel('category',cats,'全部分类'))}<button type="button" data-act="query" class="btn queryBtn" aria-label="搜索">${icon('search',16)}<span>搜索</span></button>`
+  :search+({kb:'',docs:sel('k',kb,'全部知识库')+status,tags:sel('group',groups,'全部分组')+ib('refresh','刷新','refresh')})[tabKey]
+ const toolbar=`<div class="filters ${skill?'skill':tabKey}Filters" role="search" aria-label="${titles[tabKey]}筛选">${controls}${originFilter(f.origin)}</div>`
  const add=`<div class="actions">${tabKey==='docs'?button(batch?'退出批量':'批量操作','batch','btn'):tabKey==='tags'?button('分组管理','groups','btn','group'):''}${button(addLabel[tabKey],'add','btn main','plus')}</div>`
  const tabs=`<nav class="primaryTabs" aria-label="资源类型"><button data-act="kTab" class="${skill?'':'active'}" aria-pressed="${!skill}"><b>知识库</b><small>管理知识库、文档和标签</small></button><button data-act="sTab" class="${skill?'active':''}" aria-pressed="${skill}"><b>技能</b><small>管理技能文件与版本</small></button></nav>`
  $('#page').innerHTML=`<p class="intro">${summaryLinks()}</p>
  ${skill?`<div class="skillControls">${tabs}${toolbar}${add}</div>`:tabs}
- ${!skill?`<div class="section"><nav class="sub" aria-label="知识库功能">${['kb','docs','tags'].map(k=>button(titles[k],k,tabKey===k?'active':'')).join('')}</nav>${tabKey==='kb'?`<div class="actions">${toolbar}${add}</div>`:add}</div>`:''}
- ${!skill&&tabKey!=='kb'?`<div class="section">${toolbar}</div>`:''}
+ ${!skill?`<div class="section resourceControls ${tabKey}Controls"><nav class="sub" aria-label="知识库功能">${['kb','docs','tags'].map(k=>button(titles[k],k,tabKey===k?'active':'')).join('')}</nav>${toolbar}${add}</div>`:''}
  ${f.linked?button('仅看当前已关联　×','clearLink','linkedOnly'):''}
  <div id="table"></div>`;
  table()
@@ -777,12 +854,23 @@ function query(){
  f.q=$('#search').value.trim()
  f.draft=f.q;f.page=1;uncheck();table()
 }
+document.addEventListener('click',e=>{
+ const button=e.target.closest('.originFilter [data-origin-choice]')
+ if(!button)return
+ const f=filters[tabKey]
+ if(f.origin===button.dataset.originChoice)return
+ f.origin=button.dataset.originChoice
+ f.page=1
+ uncheck()
+ for(const item of button.parentElement.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button))
+ table()
+})
 document.addEventListener('keydown',e=>{
  if(e.target.id==='search'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();query()}
 })
 function visibleRows(){
  const f=filters[tabKey];
- return myData().filter(x=>matchesLink(tabKey,x.id,f.linked)&&x.name.toLowerCase().includes(f.q.trim().toLowerCase())&&(!f.status||(x.on?'生效':'失效')===f.status)&&(!f.k||+f.k===x.k)&&(!f.group||+f.group===x.group)&&(!f.category||f.category===x.category))
+ return myData().filter(x=>(!f.origin||x.origin===f.origin)&&matchesLink(tabKey,x.id,f.linked)&&x.name.toLowerCase().includes(f.q.trim().toLowerCase())&&(!f.status||(x.on?'生效':'失效')===f.status)&&(!f.k||+f.k===x.k)&&(!f.group||+f.group===x.group)&&(!f.category||f.category===x.category))
 }
 const stateCell=x=>`<span class="status ${x.on?'on':''}">${x.on?'生效':'失效'}</span>`
 const chip=(s,n)=>`<span class="chip" style="${tone(n)}">${esc(s)}</span>`
@@ -799,7 +887,7 @@ function tableRow(x){
  if(tabKey==='tags'){const count=relation(x).length;cols=[entity(x,'tag',x.desc,x.group-1),label(groups,x.group),count?a(count+' 篇','detail','link'):'0 篇',time,ib('eye','查看','detail','viewTag',x.id)]}
  if(tabKey==='skills')cols=[textCell(x.code),textCell(x.name,'itemName'),esc(x.version)||'—',chip(x.category,cats.indexOf(x.category)),`<span class="trunc dim" title="${esc(x.desc)}">${esc(x.desc)||'—'}</span>`,time,stateCell(x),a('查看','preview')+toggle+edit+del+a('关联','manageLinks')]
  const on=checked.has(x.id);
- return `<tr${on?' class="chosen"':''}>${batch?`<td class="fit"><input type="checkbox" data-check="${x.id}" aria-label="选择${esc(x.name)}" ${on?'checked':''}></td>`:''}${cols.map((v,i)=>`<td data-col="${headings[tabKey][i]}"${!i?' class="widest"':''}>${i===cols.length-1?`<div class="ops">${v}</div>`:v}</td>`).join('')}</tr>`
+ return `<tr data-id="${x.id}" data-origin="${x.origin}"${on?' class="chosen"':''}>${batch?`<td class="fit"><input type="checkbox" data-check="${x.id}" aria-label="选择${esc(x.name)}" ${on?'checked':''}></td>`:''}${cols.map((v,i)=>`<td data-col="${headings[tabKey][i]}"${!i?' class="widest"':''}>${i===cols.length-1?`<div class="ops">${v}</div>`:v}</td>`).join('')}</tr>`
 }
 const pageSize=10;
 function table(){
@@ -968,7 +1056,7 @@ function saveItem(x,data){
  const values={...data,time:now()}
  if(x)Object.assign(x,values)
  else{
-  myData().unshift({...values,id:newId(),on:false});filters[tabKey]=initFilter()
+  myData().unshift({...values,id:newId(),origin:'工作台',on:false});filters[tabKey]=initFilter()
  }
  return x?'修改已保存':'已添加到本地演示'
 }
@@ -1037,7 +1125,7 @@ function addDoc(){
  let files;
  modal('新增文档',selectField('知识库','k',kb,filters.docs.k,'请选择知识库',true)+picker()+dropHtml(false),d=>{
  if(!files().length)return error('请选择要上传的文档。')
- docs.unshift(...files().map(f=>({id:newId(),name:f.name,k:+d.k,tags:tagValues(),time:now(),on:false})))
+ docs.unshift(...files().map(f=>({id:newId(),origin:'工作台',name:f.name,k:+d.k,tags:tagValues(),time:now(),on:false})))
  filters.docs={...initFilter(),k:d.k};batch=false;return `已添加 ${files().length} 篇演示文档`},'确认创建','medium')
  files=dropArea(false)
 }
