@@ -368,7 +368,6 @@ main #head:has(h1)+#page .intro{margin-top:0}
 .resourceControls .sub{grid-area:sub;justify-self:start}
 .resourceControls .actions{grid-area:add;justify-self:end}
 .resourceControls .filters{grid-area:filters}
-.resourceControls :is(.docsFilters,.tagsFilters) .search input[type=search]{width:100%;padding-inline:11px 6px;text-overflow:ellipsis}
 .filters{flex-wrap:nowrap;min-width:0}
 .filters>*{flex:none}
 .filters .searchBlock{flex:0 1 auto;min-width:185px}
@@ -381,32 +380,9 @@ main #head:has(h1)+#page .intro{margin-top:0}
 .originFilter button:hover{background:var(--over);color:var(--blue);border-color:var(--blue)}
 .originFilter button[aria-pressed=true]{background:var(--accent);color:var(--blue);border-color:var(--blue);font-weight:500}
 @container (min-width:870px){
- .resourceControls{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sub filters add"}
- .resourceControls .filters{justify-self:end;max-width:100%}
- .resourceControls:not(:has(.actions)){grid-template-columns:auto minmax(0,1fr);grid-template-areas:"sub filters"}
- .resourceControls .actions{flex-wrap:nowrap}
- :is(.docsFilters,.tagsFilters) .searchBlock{flex:0 1 286px;min-width:146px}
- :is(.docsFilters,.tagsFilters) .search{flex:1}
- .docsFilters select[data-filter=k]{width:clamp(100px,11cqi,158px);text-overflow:ellipsis}
- :is(.docsFilters,.tagsFilters) select{padding-inline:8px}
-}
-@container (870px <= width < 1200px){
- :is(.docsControls,.tagsControls) .sub button{padding-inline:10px}
- :is(.docsControls,.tagsControls,.docsFilters,.tagsFilters){gap:8px}
- :is(.docsControls,.tagsControls) .actions{gap:6px}
- :is(.docsControls,.tagsControls) .actions .btn{padding-inline:10px}
- :is(.docsFilters,.tagsFilters) .originFilter{margin-left:2px;gap:5px}
- :is(.docsFilters,.tagsFilters) .originFilter button{padding-inline:10px}
-}
-@container (870px <= width < 1040px){
- :is(.docsControls,.tagsControls) .sub button{padding-inline:7px;font-size:12px}
- :is(.docsControls,.tagsControls) .actions .btn{padding-inline:8px;font-size:12px}
- :is(.docsControls,.tagsControls) .actions svg{display:none}
- .resourceControls :is(.docsFilters,.tagsFilters) .search input[type=search]{padding-inline:8px 4px;font-size:12px}
- :is(.docsFilters,.tagsFilters) select{font-size:12px;padding-inline:5px}
- :is(.docsFilters,.tagsFilters) .searchBlock{gap:5px;min-width:134px}
- :is(.docsFilters,.tagsFilters) .originFilter{font-size:12px}
- :is(.docsFilters,.tagsFilters) .originFilter button{padding-inline:7px}
+ .kbControls{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sub filters add"}
+ .kbControls .filters{justify-self:end;max-width:100%}
+ .kbControls:not(:has(.actions)){grid-template-columns:auto minmax(0,1fr);grid-template-areas:"sub filters"}
 }
 @container (max-width:1020px){
  .originFilter{margin-left:4px;gap:6px}
@@ -423,7 +399,6 @@ main #head:has(h1)+#page .intro{margin-top:0}
  .skillFilters .filterSelect svg{right:5px}
  .skillFilters .queryBtn{padding-inline:9px;min-width:50px}
  .skillControls .actions .btn{padding-inline:10px}
- .docsFilters select[data-filter=k]{max-width:138px}
 }
 @container (max-width:698px){
  .resourceControls{row-gap:11px}
@@ -441,7 +416,6 @@ main #head:has(h1)+#page .intro{margin-top:0}
  .filters .searchBlock input[type=search]{width:100%}
  .filters .searchBlock .queryBtn{min-width:48px;padding-inline:8px}
  .filters .search input[type=search]{text-overflow:ellipsis}
- .docsFilters select[data-filter=k]{max-width:121px}
 }
 @container (max-width:489px){
  .resourceControls{grid-template-areas:"sub sub" "filters filters" "add add"}
@@ -543,6 +517,53 @@ main #head:has(h1)+#page .intro{margin-top:0}
  #overlay.skillPreview .sk-panes{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
  #overlay.skillPreview .sk-pane{display:flex;flex-direction:column}
  #overlay.skillPreview .sk-scroll{height:auto;flex:1;min-height:0}
+}
+
+/* 文档和标签共用一行，空间不足时整行水平滚动。 */
+.section.inlineBar{
+ display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;
+ overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;
+ padding-block:4px;margin-top:-4px;margin-bottom:12px
+}
+.inlineBar .sub,.inlineBar .actions{flex:none;flex-wrap:nowrap}
+.inlineBar .filters{
+ flex:1 1 0;min-width:min-content;width:auto;justify-content:flex-end;
+ flex-wrap:nowrap;overflow:visible;padding:0;margin:0
+}
+.inlineBar .filters .searchBlock{flex:1 1 0;min-width:186px;max-width:333px}
+.inlineBar .searchBlock .search{flex:1 1 0;min-width:0}
+.inlineBar .filters .search input[type=search]{flex:auto;width:0;min-width:0;text-overflow:ellipsis}
+.inlineBar .filters select[data-filter=k]{width:clamp(100px,11cqi,155px);text-overflow:ellipsis}
+.inlineBar .filters select{padding-inline:8px}
+@container (max-width:1249px){
+ .section.inlineBar,.inlineBar .filters{gap:8px}
+ .inlineBar .sub button{padding-inline:10px}
+ .inlineBar .actions{gap:6px}
+ .inlineBar .actions .btn{padding-inline:10px}
+ .inlineBar .originFilter{margin-left:2px;gap:5px}
+ .inlineBar .originFilter button{padding-inline:10px}
+ .inlineBar .filters .searchBlock{min-width:164px;gap:6px}
+ .inlineBar .searchBlock .queryBtn{min-width:50px;padding-inline:9px}
+ .inlineBar .search svg{display:none}
+ .inlineBar .filters .search input[type=search]{padding-inline:9px 4px}
+}
+@container (max-width:1069px){
+ .section.inlineBar,.inlineBar .filters{gap:7px}
+ .inlineBar .sub button{padding-inline:7px;font-size:12px}
+ .inlineBar .actions .btn{padding-inline:8px;font-size:12px}
+ .inlineBar .actions svg{display:none}
+ .inlineBar .filters select{font-size:12px;padding-inline:5px}
+ .inlineBar .filters .search input[type=search]{font-size:12px}
+ .inlineBar .filters .searchBlock{min-width:158px;gap:5px}
+ .inlineBar .filters .queryBtn{min-width:44px;font-size:12px;padding-inline:7px}
+ .inlineBar .originFilter{font-size:12px}
+ .inlineBar .originFilter button{padding-inline:7px}
+}
+@container (max-width:920px){
+ .section.inlineBar,.inlineBar .filters{gap:5px}
+ .inlineBar .sub button{padding-inline:5px}
+ .inlineBar .filters select[data-filter=k]{width:92px}
+ .inlineBar .originFilter button{padding-inline:6px}
 }
 aside .new:disabled{background:#1988fc;opacity:1;cursor:default}
 .settingsHead{height:82px}
@@ -870,8 +891,8 @@ function page(){
  const skill=tabKey==='skills',f=filters[tabKey];
  const sel=(k,list,name)=>`<select aria-label="${name}" data-filter="${k}">${opts(list,f[k],name)}</select>`;
  const status=sel('status',['生效','失效'],'全部状态')
- const searchInput=`<label class="search">${skill||tabKey==='kb'?icon('search',16):''}<input type="search" value="${esc(f.draft??f.q)}" placeholder="${placeholder[tabKey]}" aria-label="${placeholder[tabKey]}" id="search"></label>`
- const search=`<div class="searchBlock">${searchInput}${tabKey==='kb'?button('搜索','query','btn queryBtn'):ib('search','搜索','query')}</div>`
+ const searchInput=`<label class="search">${icon('search',16)}<input type="search" value="${esc(f.draft??f.q)}" placeholder="${placeholder[tabKey]}" aria-label="${placeholder[tabKey]}" id="search"></label>`
+ const search=`<div class="searchBlock">${searchInput}${tabKey==='tags'?ib('search','搜索','query'):button('搜索','query','btn queryBtn')}</div>`
  const drop=control=>`<label class="filterSelect">${control}${icon('down',15)}</label>`
  const controls=skill
   ?`${searchInput}${drop(status)}${drop(sel('category',cats,'全部分类'))}<button type="button" data-act="query" class="btn queryBtn" aria-label="搜索">${icon('search',16)}<span>搜索</span></button>`
@@ -881,7 +902,7 @@ function page(){
  const tabs=`<nav class="primaryTabs" aria-label="资源类型"><button data-act="kTab" class="${skill?'':'active'}" aria-pressed="${!skill}"><b>知识库</b><small>管理知识库、文档和标签</small></button><button data-act="sTab" class="${skill?'active':''}" aria-pressed="${skill}"><b>技能</b><small>管理技能文件与版本</small></button></nav>`
  $('#page').innerHTML=`<p class="intro">${summaryLinks()}</p>
  ${skill?`<div class="skillControls">${tabs}${toolbar}${add}</div>`:tabs}
- ${!skill?`<div class="section resourceControls ${tabKey}Controls"><nav class="sub" aria-label="知识库功能">${['kb','docs','tags'].map(k=>button(titles[k],k,tabKey===k?'active':'')).join('')}</nav>${toolbar}${add}</div>`:''}
+ ${!skill?`<div class="section resourceControls ${tabKey}Controls${tabKey==='kb'?'':' inlineBar'}"><nav class="sub" aria-label="知识库功能">${['kb','docs','tags'].map(k=>button(titles[k],k,tabKey===k?'active':'')).join('')}</nav>${toolbar}${add}</div>`:''}
  ${f.linked?button('仅看当前已关联　×','clearLink','linkedOnly'):''}
  <div id="table"></div>`;
  table()
@@ -900,9 +921,10 @@ document.addEventListener('click',e=>{
  f.page=1
  uncheck()
  if(f.origin==='平台')batch=false
- const offset=button.closest('.filters').scrollLeft
+ const scrollArea=button.closest('.inlineBar')?'.inlineBar':'.filters'
+ const offset=button.closest(scrollArea).scrollLeft
  page()
- $('.filters').scrollLeft=offset
+ $(scrollArea).scrollLeft=offset
  $('.originFilter [aria-pressed=true]').focus({preventScroll:true})
 })
 document.addEventListener('keydown',e=>{
