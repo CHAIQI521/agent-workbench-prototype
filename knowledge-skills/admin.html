@@ -255,6 +255,9 @@ td{padding:24px 9px;text-align:center;border-bottom:1px solid #252530;color:#878
 #adminView th{background:#202028;font-weight:600;white-space:nowrap;height:56px}
 #adminView td{border-top:1px solid #292932;height:68px}
 #adminView .identity{background:#1a1a23;border-right:1px solid #292933}
+#adminView .originBadge{display:inline-block;white-space:nowrap;vertical-align:middle;font-size:12px;font-weight:500;line-height:23px;padding-inline:8px;border-radius:5px}
+#adminView [data-origin="平台"] .originBadge{color:#80c2ff;background:#152f4a}
+#adminView [data-origin="工作台"] .originBadge{color:#c1a6ff;background:#302549}
 #adminView tr:hover td:not(.identity),#adminView tr.chosen td{background:#1d2130}
 .memText{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #adminView .ops{display:flex;align-items:center;gap:16px}
@@ -1013,25 +1016,35 @@ function opts(list,val,all){return (all?`<option value="">${all}</option>`:'')+l
 
 const addLabel={kb:'新增知识库',docs:'新增文档',tags:'新建标签',skills:'新增技能'}
 const placeholder={kb:'搜索知识库名称',docs:'搜索文件名称',tags:'搜索标签名称',skills:'搜索技能名称...'}
-const headings={kb:['名称','描述','策略','分片大小','分段重叠度','更新时间','状态','操作'],docs:['名称','知识库','版本标签','更新时间','状态','操作'],tags:['标签名称','分组','关联文档数','更新时间','操作'],skills:['技能编码','技能名称','版本','分类','描述','更新时间','状态','操作']}
+const headings={kb:['名称','描述','策略','分片大小','分段重叠度','来源','更新时间','状态','操作'],docs:['名称','知识库','版本标签','来源','更新时间','状态','操作'],tags:['标签名称','分组','关联文档数','来源','更新时间','操作'],skills:['技能编码','技能名称','版本','分类','描述','来源','更新时间','状态','操作']}
 function uncheck(){checked.clear()}
 
+const isWorkbench=false
+
 const stateCell=x=>`<span class="status ${x.on?'on':''}">${x.on?'生效':'失效'}</span>`
+const originBadge=x=>`<span class="originBadge">${esc(x.origin)}</span>`
 const chip=(s,n)=>`<span class="chip" style="${tone(n)}">${esc(s)}</span>`
 const relation=t=>docs.filter(d=>d.tags.includes(t.id))
 function entity(x,ico,sub='',idx=x.id-1){return `<div class="entity"><span class="glyph" style="${tone(idx)}">${icon(ico,19)}</span><div><strong class="trunc" title="${esc(x.name)}">${esc(x.name)}</strong>${sub?`<span class="secondary" title="${esc(sub)}">${esc(sub)}</span>`:''}</div></div>`}
 function textCell(s,cl=''){return `<span class="trunc ${cl}" title="${esc(s)}">${esc(s)||'—'}</span>`}
+const canManage=x=>!!x&&(!isWorkbench||x.origin==='工作台')
 function tableRow(x){
  const a=(t,act,cl='')=>button(t,act,cl,'',x.id)
  const del=a('删除','del','danger'),edit=a('编辑','edit'),time=`<span class="dim num" title="${x.time}">${x.time}</span>`
  const toggle=a(tabKey==='skills'?(x.on?'失效':'生效'):(x.on?'停用':'启用'),'toggle')
+ const writable=canManage(x),view=a('查看','view')
  let cols;
- if(tabKey==='kb')cols=[entity(x,'book'),textCell(x.desc),esc(x.strategy)||'—',esc(x.size)||'—',x.overlap!==''?esc(x.overlap):'—',time,stateCell(x),edit+del]
- if(tabKey==='docs')cols=[entity(x,'file','',/\.pdf$/i.test(x.name)?5:/\.xlsx$/i.test(x.name)?2:0),`<span class="trunc" title="${label(kb,x.k)}">${label(kb,x.k)}</span>`,`<div class="tagline">${x.tags.map(id=>byId(tags,id)).filter(Boolean).map(t=>chip(t.name,t.group-1)).join('')||'-'}</div>`,time,stateCell(x),toggle+del+a('打标签','label')]
- if(tabKey==='tags'){const count=relation(x).length;cols=[entity(x,'tag',x.desc,x.group-1),label(groups,x.group),count?a(count+' 篇','detail','link'):'0 篇',time,ib('eye','查看','detail','viewTag',x.id)]}
- if(tabKey==='skills')cols=[textCell(x.code),textCell(x.name,'itemName'),esc(x.version)||'—',chip(x.category,cats.indexOf(x.category)),`<span class="trunc dim" title="${esc(x.desc)}">${esc(x.desc)||'—'}</span>`,time,stateCell(x),a('查看','preview')+toggle+edit+del]
- const on=checked.has(x.id);
- return `<tr data-id="${x.id}" data-origin="${x.origin}"${on?' class="chosen"':''}>${batch?`<td class="fit"><input type="checkbox" data-check="${x.id}" aria-label="选择${esc(x.name)}" ${on?'checked':''}></td>`:''}${cols.map((v,i)=>`<td data-col="${headings[tabKey][i]}"${!i?' class="widest"':''}>${i===cols.length-1?`<div class="ops">${v}</div>`:v}</td>`).join('')}</tr>`
+ if(tabKey==='kb')cols=[entity(x,'book'),textCell(x.desc),esc(x.strategy)||'—',esc(x.size)||'—',x.overlap!==''?esc(x.overlap):'—',originBadge(x),time,stateCell(x),(writable?edit+del:view)]
+ if(tabKey==='docs')cols=[entity(x,'file','',/\.pdf$/i.test(x.name)?5:/\.xlsx$/i.test(x.name)?2:0),`<span class="trunc" title="${label(kb,x.k)}">${label(kb,x.k)}</span>`,`<div class="tagline">${x.tags.map(id=>byId(tags,id)).filter(Boolean).map(t=>chip(t.name,t.group-1)).join('')||'-'}</div>`,originBadge(x),time,stateCell(x),writable?(isWorkbench?edit:'')+toggle+del+a('打标签','label'):view]
+ if(tabKey==='tags'){
+  const count=relation(x).length
+  const actions=isWorkbench?a('查看','detail')+(writable?edit+del:''):ib('eye','查看','detail','viewTag',x.id)
+  cols=[entity(x,'tag',x.desc,x.group-1),label(groups,x.group),count?a(count+' 篇','detail','link'):'0 篇',originBadge(x),time,actions]
+ }
+ if(tabKey==='skills')cols=[textCell(x.code),textCell(x.name,'itemName'),esc(x.version)||'—',chip(x.category,cats.indexOf(x.category)),`<span class="trunc dim" title="${esc(x.desc)}">${esc(x.desc)||'—'}</span>`,originBadge(x),time,stateCell(x),a('查看','preview')+(writable?toggle+edit+del:'')]
+ const on=writable&&checked.has(x.id)
+ const checkbox=batch?`<td class="fit"><input type="checkbox" ${writable?`data-check="${x.id}" aria-label="选择${esc(x.name)}" ${on?'checked':''}`:'disabled aria-label="平台文档仅可查看" title="平台文档仅可查看"'}></td>`:''
+ return `<tr data-id="${x.id}" data-origin="${x.origin}"${on?' class="chosen"':''}>${checkbox}${cols.map((v,i)=>`<td data-col="${headings[tabKey][i]}"${!i?' class="widest"':''}>${i===cols.length-1?`<div class="ops">${v}</div>`:v}</td>`).join('')}</tr>`
 }
 
 
@@ -1063,6 +1076,7 @@ function input(t,k,v='',ph='',required=false,attrs=''){return field(t,`<input na
 function multi(t,v,ph,n=0){return field(t,`<textarea name="desc" placeholder="${ph}" ${n?'maxlength="'+n+'"':''}>${esc(v)}</textarea>`)}
 function selectField(t,k,arr,val,ph='',must=false){return field(t,`<select name="${k}" ${must?'required':''}>${opts(arr,val,ph)}</select>`,must)}
 function saveItem(x,data){
+ if(x&&!canManage(x))return error('平台资源不可修改')
  const values={...data,time:now()}
  if(x)Object.assign(x,values)
  else{
@@ -1106,7 +1120,7 @@ document.addEventListener('click',e=>{
  if(chooser?.open&&!chooser.contains(e.target))chooser.open=false
 })
 function labelDoc(x){
- modal('文档标签 — '+x.name,picker(x.tags),()=>{x.tags=tagValues();x.time=now();return '文档标签已更新'},'确认')
+ modal('文档标签 — '+x.name,picker(x.tags),()=>saveItem(x,{tags:tagValues()}),'确认')
 }
 function dropHtml(skill,x){
  return `<div class="field"><span>${skill?'技能文件'+req:'上传文件'}</span><input type="file" id="upload" hidden ${skill?'accept=".md,.zip,.rar,.7z,.tar.gz,.tar"':'multiple'}>
@@ -1133,7 +1147,10 @@ function dropArea(skill,x){
 }
 function addDoc(){
  let files;
- modal('新增文档',selectField('知识库','k',kb,filters.docs.k,'请选择知识库',true)+picker()+dropHtml(false),d=>{
+ const libraries=kb.filter(canManage)
+ if(!libraries.length)return modal('新增文档','请先新建工作台知识库。',null,'知道了')
+ modal('新增文档',selectField('知识库','k',libraries,filters.docs.k,'请选择知识库',true)+picker()+dropHtml(false),d=>{
+ if(!canManage(byId(kb,d.k)))return error('请选择工作台知识库')
  if(!files().length)return error('请选择要上传的文档。')
  docs.unshift(...files().map(f=>({id:newId(),origin:'平台',name:f.name,k:+d.k,tags:tagValues(),time:now(),on:false})))
  filters.docs={...initFilter(),k:d.k};batch=false;return `已添加 ${files().length} 篇演示文档`},'确认创建','medium')
@@ -1176,12 +1193,14 @@ function tagDetail(tag){
  </li>`).join('')
  const content=`<div class="tagBadge" style="${tone(tag.group-1)}">${icon('tag',16)}${esc(tag.name)}</div>
  <dl class="tagFacts">
+  ${isWorkbench?`<dt>来源</dt><dd>${esc(tag.origin)}</dd><dt>版本说明</dt><dd>${esc(tag.desc)||'—'}</dd>`:''}
   <dt>所属分组</dt><dd>${label(groups,tag.group)}</dd>
   <dt>最近更新</dt><dd>${esc(tag.time)}</dd>
  </dl>
  <h3 class="tagDocumentsTitle">关联文档 <span>${items.length} 篇</span></h3>
  ${items.length?`<ul class="tagDocuments">${list}</ul>`:'<p class="tagEmpty">暂无关联文档</p>'}`
  modal(tag.name,content,null,'关闭','drawer')
+ if(!canManage(tag))return
  const close=$('#overlay .modalTitle button')
  close.setAttribute('aria-label','关闭')
  close.title='关闭'
@@ -1349,18 +1368,19 @@ function previewSkill(s) {
 const pageSize=10;
 function table(){
  const f=filters[tabKey],items=visibleRows(),max=Math.max(1,Math.ceil(items.length/pageSize));f.page=Math.min(Math.max(f.page,1),max)
- const rows=items.slice((f.page-1)*pageSize,f.page*pageSize),any=checked.size,all=rows.every(x=>checked.has(x.id))
+ const rows=items.slice((f.page-1)*pageSize,f.page*pageSize),any=checked.size
+ const eligible=rows.filter(canManage),all=eligible.length>0&&eligible.every(x=>checked.has(x.id))
  const pg=(n,t)=>`<button aria-label="第 ${n} 页" data-act="page" data-id="${n}" ${n===f.page?'class="active" aria-current="page"':''} ${n<1||n>max?'disabled':''}>${t}</button>`
  const scroll=$('.tableWrap')?.scrollLeft||0;
- $('#table').innerHTML=(batch?`<div class="batch">${any?'已选 '+any+' 个文档':'请选择文档'}${['启用','停用','删除'].map((t,i)=>`<button data-act="bulk" data-id="${i}" ${i===2?'class="danger"':''} ${any?'':'disabled'}>批量${t}</button>`).join('')}</div>`:'')+
- `<div class="tableWrap"><table class="${tabKey}" aria-label="${titles[tabKey]}">${columns()}<thead><tr>${batch?`<th class="fit"><input type="checkbox" aria-label="全选本页" id="all" ${rows.length?'':'disabled'} ${rows.length&&all?'checked':''}></th>`:''}${headings[tabKey].map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(tabKey==='memory'?memoryRow:tableRow).join('')}</tbody></table>${rows.length?'':'<div class="empty">没有符合条件的记录'+button('清空筛选','reset','link')+'</div>'}</div>`+
+ $('#table').innerHTML=(batch?`<div class="batch">${any?'已选 '+any+' 个文档':isWorkbench?'仅可选择工作台文档':'请选择文档'}${['启用','停用','删除'].map((t,i)=>`<button data-act="bulk" data-id="${i}" ${i===2?'class="danger"':''} ${any?'':'disabled'}>批量${t}</button>`).join('')}</div>`:'')+
+ `<div class="tableWrap"><table class="${tabKey}" aria-label="${titles[tabKey]}">${columns()}<thead><tr>${batch?`<th class="fit"><input type="checkbox" aria-label="全选本页" id="all" ${eligible.length?'':'disabled'} ${all?'checked':''}></th>`:''}${headings[tabKey].map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(tabKey==='memory'?memoryRow:tableRow).join('')}</tbody></table>${rows.length?'':'<div class="empty">没有符合条件的记录'+button('清空筛选','reset','link')+'</div>'}</div>`+
  `<nav class="pages" aria-label="分页"><span id="adminTotal" role="status">共 ${items.length} 条</span>${pg(f.page-1,icon('left',14))}${Array.from({length:max},(_,i)=>i+1).filter(n=>n===1||n===max||Math.abs(n-f.page)<3).map(n=>pg(n,n)).join('')}${pg(f.page+1,icon('right',14))}</nav>`;
  $('.tableWrap').scrollLeft=scroll;
- if(batch)$('#all').indeterminate=!all&&rows.some(x=>checked.has(x.id))
+ if(batch)$('#all').indeterminate=!all&&eligible.some(x=>checked.has(x.id))
 }
 
 const titles={projects:'项目管理',kb:'知识库管理',docs:'文档列表',tags:'标签管理',skills:'技能库管理',memory:'用户记忆管理'}
-headings.memory=['用户角色','工作台账号','来源智能体','记忆类型','记忆内容','更新时间','操作']
+headings.memory=['用户角色','工作台账号','智能体','记忆类型','记忆内容','来源','更新时间','操作']
 placeholder.memory='搜索角色、手机号、类型或内容'
 const memory=[
  ['采购专员','13800000001','询报价助手','关注品牌','询价时优先查看西门子和施耐德。','2026-12-23 10:16:47','工作台'],
@@ -1386,7 +1406,13 @@ function toast(message){
  noticeTimeout=setTimeout(()=>$('#notice').textContent='',2200)
 }
 function columns(){
- const sizes={memory:[8.1,11.7,9.5,8.1,31,16.3,15.3],kb:[18,23,10,8.5,10,14,8,8.5],docs:[23,17,21,15,9,15],tags:[28,20,15,24,13],skills:[13,12,8,8,19,15,8,17]}
+ const sizes={
+  memory:[8,11,10,8,22.5,8,16.5,16],
+  kb:[16,17.5,10.5,8,9,7.5,15,8,8.5],
+  docs:[20,16,18,8,15,8,15],
+  tags:[28,17,14,12,18,11],
+  skills:[12,11,8,8,13,7.5,15.5,8,17]
+ }
  return `<colgroup>${batch?'<col style="width:46px">':''}${sizes[tabKey].map(n=>`<col style="width:${n}%">`).join('')}</colgroup>`
 }
 function memoryRow(x,i,rows){
@@ -1395,10 +1421,10 @@ function memoryRow(x,i,rows){
  while(same(rows[i+count]))count++
  const user=same(rows[i-1])?'':[x.role,x.account].map(t=>`<td rowspan="${count}" class="identity">${esc(t)}</td>`).join('')
  const ops=button('查看','viewMemory','viewBtn','',x.id)+button('编辑','edit','','',x.id)+button('删除','del','danger','',x.id)
- return `<tr data-id="${x.id}" data-origin="${x.origin}">${user}<td>${esc(x.agent)}</td><td>${esc(x.name)}</td><td><div class="memText" title="${esc(x.content)}">${esc(x.content)}</div></td><td>${esc(x.time)}</td><td><div class="ops">${ops}</div></td></tr>`
+ return `<tr data-id="${x.id}" data-origin="${x.origin}">${user}<td data-col="智能体">${esc(x.agent)}</td><td>${esc(x.name)}</td><td><div class="memText" title="${esc(x.content)}">${esc(x.content)}</div></td><td data-col="来源">${originBadge(x)}</td><td data-col="更新时间">${esc(x.time)}</td><td><div class="ops">${ops}</div></td></tr>`
 }
 function memoryDetails(x,readOnly){
- const entries=[['用户角色',x.role],['工作台账号',x.account],['来源智能体',x.agent],['来源',x.origin]]
+ const entries=[['用户角色',x.role],['工作台账号',x.account],['智能体',x.agent],['来源',x.origin]]
  if(readOnly)entries.push(['记忆类型',x.name],['记忆内容',x.content],['更新时间',x.time])
  return `<dl class="memoryInfo">${entries.map(([label,value])=>`<dt>${label}</dt><dd>${esc(value)}</dd>`).join('')}</dl>`
 }
@@ -1534,7 +1560,7 @@ document.addEventListener('click',e=>{
  case 'dismiss':dismiss();break
  case 'add':case 'edit':({kb:editKb,docs:addDoc,tags:editTag,skills:editSkill,memory:editMemory})[tabKey](x);break
  case 'batch':batch=!batch;uncheck();page();break
- case 'bulk':changeItems(docs.filter(d=>checked.has(d.id)),id);break
+ case 'bulk':changeItems(docs.filter(d=>canManage(d)&&checked.has(d.id)),id);break
  case 'toggle':changeItems([x],x.on?1:0);break
  case 'del':changeItems([x],2);break
  case 'label':labelDoc(x);break
